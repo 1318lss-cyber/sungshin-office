@@ -88,9 +88,13 @@
 
   #count{
     position:absolute;inset:0;z-index:7;display:none;align-items:center;justify-content:center;
-    font-size:92px;font-weight:800;color:#fff;text-shadow:0 6px 28px rgba(0,0,0,.7);
-    background:radial-gradient(circle at center,rgba(0,0,0,.55) 0,rgba(0,0,0,.42) 88px,rgba(0,0,0,.12) 190px,rgba(0,0,0,0) 260px);
-    font-variant-numeric:tabular-nums;
+    font-size:76px;font-weight:800;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.55);
+    background:rgba(0,0,0,.30);font-variant-numeric:tabular-nums;
+  }
+  #count .disc{
+    width:158px;height:158px;border-radius:50%;background:rgba(8,9,11,.72);
+    border:2px solid rgba(255,197,49,.85);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 34px rgba(0,0,0,.55);
   }
   #count.show{display:flex}
 
@@ -231,7 +235,7 @@
       <div class="grid" id="grid"><i></i><i></i><i></i><i></i></div>
       <div id="badge"><span class="dot"></span><span id="badgeText">준비 중</span></div>
       <button id="toCamera">카메라로</button>
-      <div id="count">3</div>
+      <div id="count"><span class="disc">3</span></div>
       <div id="fallback">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5l2-3h7l2 3H21a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         <p class="fb-title">카메라를 열 수 없어요</p>
@@ -911,7 +915,7 @@
     if (state.busy) return;
     if (state.timer > 0 && state.mode === 'camera') {
       for (var n = state.timer; n > 0; n--) {
-        countEl.textContent = n;
+        countEl.firstElementChild.textContent = n;
         countEl.classList.add('show');
         vibrate(8);
         await sleep(1000);
