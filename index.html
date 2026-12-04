@@ -388,7 +388,7 @@
         <div class="brand-sub">득남불 본부 · 5개 파트 가동 중</div>
       </div>
     </div>
-    <div class="snapshot">● SNAPSHOT · 12.04 06:30</div>
+    <div class="snapshot">● SNAPSHOT · 12.05 06:30</div>
   </div>
 
   <div class="tabs" id="tabs">
@@ -404,11 +404,11 @@
     <h1 class="hero-title">성신님, 오늘 챙길 <mark>5개 파트</mark>가 준비돼 있어요</h1>
     <p class="hero-desc">지도 위 핀이나 상단 탭을 누르면 그 자리의 현황이 바로 열려요.</p>
     <div class="badges">
-      <span class="badge"><span class="dot green"></span>애드포스트 첫 수익 1,257원</span>
-      <span class="badge"><span class="dot amber"></span>오늘 13시 장성 다온 방문</span>
-      <span class="badge"><span class="dot amber"></span>크몽 전자책 심사중</span>
+      <span class="badge"><span class="dot green"></span>애드포스트 누적 1,259원</span>
+      <span class="badge"><span class="dot amber"></span>장성 다온 마감 12/8</span>
+      <span class="badge"><span class="dot amber"></span>오늘 9건 신규 신청</span>
     </div>
-    <p class="hero-desc" style="margin:10px 0 0;font-size:11px;letter-spacing:0.3px;">기준 시각 · 2026.12.04 06:30</p>
+    <p class="hero-desc" style="margin:10px 0 0;font-size:11px;letter-spacing:0.3px;">기준 시각 · 2026.12.05 06:30</p>
   </div>
 
   <div class="map-card">
@@ -435,11 +435,11 @@ const ROOMS = {
     title: "🏢 오피스 · 오늘 브리핑 & 자동 루틴",
     sub: "매일 아침 06:13 브리핑 + 날짜별 체험단 발표 확인이 자동 가동 중이에요.",
     items: [
-      { name: "애드포스트 첫 수익 1,257원 발생!", badge: "수익 시작", cls: "done", desc: "019601lss 승인 첫날(12/2) 광고 수익 1,257원 집계! 단골가 광주 포포몬 리뷰도 광고주 후기 도착(확정 단계)" },
-      { name: "오늘(12/4) 오후 1시 · 장성 다온 방문", badge: "오늘 일정", cls: "urgent", desc: "장성 게장맛집 다온(2명 · 4만 원 식사권 · 마감 12/8) 13:00 방문 예정 — 사진·15초 영상만 남겨주시면 후기 바로 써드려요" },
-      { name: "크몽 전자책 #890104 심사 제출 완료", badge: "심사중", cls: "done", desc: "어제(12/3) 개인 전문가 인증 + 카카오뱅크 등록 후 10,000원 심사 제출 완료(영업일 7일 이내 · 12/10 결과 확인)" },
-      { name: "오늘(12/4) 체험단 신규 신청 4건 완료", badge: "4건 접수", cls: "done", desc: "리뷰노트: 우리할매떡볶이 상무 · 일품양평해장국 첨단 · 삼대가족국밥 첨단 · 황금잉어빵(무료 배송, 12/11 발표)" },
-      { name: "12/4 발표 확인 완료 · 돈까스만드는남자 당첨", badge: "당첨 1건", cls: "done", desc: "디너의여왕 돈까스만드는남자 용봉비엔날레본점(북구 · 4만 원 · 마감 12/18) 당첨 확인 · 진심장어·속초동해닭강정·바구니치킨 미선정" }
+      { name: "장성 게장맛집 다온 원고·쇼츠 완성", badge: "12/8 마감", cls: "urgent", desc: "12/4 방문 완료 → 블로그 원고·사진·영상 패키지 전달(직접 업로드) & 윤해 목소리 유튜브 쇼츠 전체 공개 완료" },
+      { name: "오늘(12/5) 체험단 신규 신청 9건 완료", badge: "9건 접수", cls: "done", desc: "리뷰노트 7(목구멍·모토이시·퍼텐하노이·은가옥·요켈·월정리돼지·생딸기청) + 포포몬(불탄) + 디너의여왕(을왕리봉선장)" },
+      { name: "오늘(12/5) 발표 확인 대기 (10:30)", badge: "오늘 발표", cls: "urgent", desc: "뭉텅·삼산회관·복호두·지니트레이딩·벨르보·프루베이·수갈비 — 10:30 정기 점검 예정 (제주덕구·쌍곱 미선정)" },
+      { name: "애드포스트 누적 잔액 1,259원", badge: "12/3 기준", cls: "done", desc: "12/2 1,257원 + 12/3 2원(019601lss 584 · 1318lss 675). 12/4일분은 네이버 로그아웃 상태로 미조회" },
+      { name: "크몽 전자책 #890104 심사 대기 중", badge: "12/10 확인", cls: "done", desc: "29쪽 중고차 구매 바이블(10,000원) 심사 대기 중 · 영업일 7일 이내" }
     ]
   },
   car: {
@@ -447,17 +447,16 @@ const ROOMS = {
     sub: "광주 매월동 오토파크 · 두 블로그 모두 애드포스트 승인! 높임말 합쇼체(~습니다)로 운영해요.",
     items: [
       { name: "크몽 전자책 #890104 & 인포크링크 연결", badge: "심사중", cls: "done", desc: "29쪽 구매 바이블 크몽 심사 제출(10,000원) + 인포크링크 첫 버튼으로 디지털 명함(dodreamcar.com/card/) 추가 완료" },
-      { name: "1318lss 애드포스트 두 번째 미디어 승인", badge: "정상 승인", cls: "done", desc: "12/3 상태 '정상' 승인 완료 — 이제 중고차 글에도 애드포스트 광고가 붙어요" },
+      { name: "1318lss 애드포스트 두 번째 미디어 승인", badge: "정상 승인", cls: "done", desc: "12/3 상태 '정상' 승인 완료 — 12/2 첫 수익 675원 발생" },
       { name: "렉스턴스포츠 칸 2.2 4WD 프로페셔널X 글", badge: "발행 완료", cls: "done", desc: '12/2 14:53 공개 발행 · <a href="https://blog.naver.com/1318lss/224501275448" target="_blank">224501275448</a> (합쇼체 매물 소개)' },
-      { name: "오늘(12/4) 1318lss 새 글감", badge: "추천", cls: "urgent", desc: "① 12월 초 중고차 시세 -0.3% 하락·매물 15.8만 대 증가(스포티지R·그랜저HG 하락 vs 테슬라 상승) ② 정부 배터리 리스 2,000대 실증 & 광주 자율주행 3,000대 · 12월 자동차세 납부(12/16~31)" }
+      { name: "오늘(12/5) 1318lss 새 글감 2건", badge: "추천", cls: "urgent", desc: "① 전남광주 전기차 세제 감면 올해 막차(광주 최대 754만·해 넘기면 최대 213만원 손해) ② 11월 경·준중형 등록 +19.6% 급증 & 레이·캐스퍼 중고값 상승" }
     ]
   },
   review: {
     title: "📸 리뷰실 · 체험단 당첨 & 마감",
-    sub: "019601lss 계정 기준이에요. 단골가는 확정 단계이며, 오늘(12/4) 오후 1시 장성 다온 방문 예정입니다.",
+    sub: "019601lss 계정 기준이에요. 당첨 13건 진행 중이며, 가장 급한 건 12/8(화) 마감 장성 다온입니다.",
     items: [
-      { name: "단골가 광주 (5만 원 식사권)", badge: "확정 단계", cls: "done", desc: "포포몬 #352098 · 12/2 발행 & 12/3 제출 완료 → 광고주 거래 후기 도착 확인!" },
-      { name: "장성 게장맛집 다온 (4만 원)", badge: "오늘 13시", cls: "urgent", desc: "리뷰노트 · 장성 · 12/4(금) 13:00 2명 방문 예정 · 마감 12/8(화) · 010-5384-0908" },
+      { name: "장성 게장맛집 다온 (4만 원)", badge: "12/8(화)", cls: "urgent", desc: "리뷰노트 · 12/4 방문 완료 · 복사용 본문/사진/영상 패키지 전달 완료(성신님 직접 업로드 대기)" },
       { name: "충장로 착한흑돼지 (4만 원)", badge: "12/10(목)", cls: "urgent", desc: "디너의여왕 · 동구 황금동 · 평일만 · 2~3일 전 문자 예약 010-9844-8556" },
       { name: "상무 야타이 산큐 (3만 원)", badge: "12/11(금)", cls: "", desc: "리뷰노트 · 서구 상무 · 당일 1시간 전 예약 010-3667-5864" },
       { name: "최강기통닭아 (25,000원 자유식사권)", badge: "12/12(토)", cls: "urgent", desc: "포포몬 #353620 · 북구 용봉동 1388-3 · 금·토·일 11:30~17:00 · 최소 2~3일 전 카톡 dydwnahs12 · 010-7146-6458" },
@@ -474,10 +473,10 @@ const ROOMS = {
       { name: "설빙화 (구시청 술집)", badge: "취소 완료", cls: "", desc: "12/3 단순취소 완료 (리뷰노트 취소횟수 누적 2회 · 페널티 0회)" }
     ],
     schedule: {
-      range: "12/5(토) ~ 12/12(토) · 총 47건 (+포포몬 모집중 3·추정 3건)",
+      range: "12/5(토) ~ 12/15(화) · 총 51건 (+포포몬 모집중 4)",
       rows: [
-        { d: "12/5", w: "토", cnt: "11건", next: true, lines: [
-          { pf: "리뷰노트 10", cls: "rn", txt: "뭉텅·삼산회관·타코초·쌍곱 외 + 배송 3(지니트레이딩·벨르보·프루베이)" },
+        { d: "12/5", w: "토", cnt: "9건", next: true, lines: [
+          { pf: "리뷰노트 8", cls: "rn", txt: "뭉텅·삼산회관·복호두 외 + 배송 3(지니트레이딩·벨르보·프루베이)" },
           { pf: "포포몬 1", cls: "pp", txt: "수갈비" }
         ] },
         { d: "12/6", w: "일", cnt: "7건", lines: [
@@ -488,44 +487,48 @@ const ROOMS = {
           { pf: "포포몬 2", cls: "pp", txt: "연극 <뷰티풀라이프>·호텔오후" },
           { pf: "디너의여왕 2", cls: "dq", txt: "고메스퀘어·마니팜 골드키위(배송)" }
         ] },
-        { d: "12/8", w: "화", cnt: "4건", lines: [
-          { pf: "리뷰노트 4", cls: "rn", txt: "신창로by연이네·산장웅계·샵돼일리·금호나주곰탕" }
+        { d: "12/8", w: "화", cnt: "2건", lines: [
+          { pf: "리뷰노트 2", cls: "rn", txt: "신창로by연이네·금호나주곰탕 (샵돼일리·산장웅계 등 미선정 정리)" }
         ] },
-        { d: "12/9", w: "수", cnt: "3건", lines: [
-          { pf: "리뷰노트 1", cls: "rn", txt: "화사(무인꽃집)" },
+        { d: "12/9", w: "수", cnt: "2건", lines: [
           { pf: "디너의여왕 1", cls: "dq", txt: "손의손 광주수완점 42차" },
           { pf: "포포몬 1", cls: "pp", txt: "이헌한우(모집 마감)" }
         ] },
-        { d: "12/10", w: "목", cnt: "3건", lines: [
-          { pf: "리뷰노트 2", cls: "rn", txt: "오비수산·백미정 잔기지떡" },
-          { pf: "디너의여왕 1", cls: "dq", txt: "굿짬 광주첨단본점 18차" }
+        { d: "12/10", w: "목", cnt: "5건", lines: [
+          { pf: "리뷰노트 3", cls: "rn", txt: "오비수산·백미정 잔기지떡·생딸기청 600g(배송)" },
+          { pf: "디너의여왕 1", cls: "dq", txt: "굿짬 광주첨단본점" },
+          { pf: "포포몬 1", cls: "pp", txt: "불탄(상시선정)" }
         ] },
-        { d: "12/11", w: "금", cnt: "8건", lines: [
-          { pf: "리뷰노트 8", cls: "rn", txt: "하이드아웃다이닝·바칼·곱창마당·황금잉어빵(배송) + 부산 레지던스 4곳(엘시티·팔레드시즈·오시리아·오데이즈)" }
+        { d: "12/11", w: "금", cnt: "9건", lines: [
+          { pf: "리뷰노트 8", cls: "rn", txt: "하이드아웃다이닝·바칼·곱창마당·황금잉어빵(배송) + 부산 레지던스 4곳(엘시티·팔레드시즈·오시리아·오데이즈)" },
+          { pf: "디너의여왕 1", cls: "dq", txt: "을왕리봉선장 수완본점" }
         ] },
         { d: "12/12", w: "토", cnt: "3건", lines: [
           { pf: "리뷰노트 3", cls: "rn", txt: "육쁘다 쌍촌점·빛고을떡갈비 송정본점·온고당(매월동)" }
+        ] },
+        { d: "12/15", w: "화", cnt: "6건", lines: [
+          { pf: "리뷰노트 6", cls: "rn", txt: "목구멍 첨단·모토이시 금호·퍼텐하노이·은가옥·요켈(마감)·월정리돼지(마감)" }
         ] }
       ],
-      note: "※ 12/4 신규 신청한 우리할매떡볶이 상무·일품양평해장국 첨단·삼대가족국밥 첨단은 12/14~15 발표 추정입니다."
+      note: "※ 12/4 신규 신청한 우리할매떡볶이 상무·일품양평해장국 첨단·삼대가족국밥 첨단도 12/14~15 발표 추정입니다."
     }
   },
   studio: {
     title: "🎬 스튜디오 · 쇼츠 & 블로그 & 앱",
-    sub: "@jiyoon_jyoun 스타일 풀화면 세로 쇼츠와 블로그 2트랙, 득남불 카메라를 관리해요.",
+    sub: "12번 윤해 목소리 + 21초 9컷 릴스 스타일 확정! 네이버 블로그·클립은 파일 전달, 유튜브는 직접 업로드해요.",
     items: [
-      { name: "단골가 광주 블로그 · 유튜브 · 클립", badge: "공개 완료", cls: "done", desc: '블로그 <a href="https://blog.naver.com/019601lss/224501404144" target="_blank">224501404144</a> · 유튜브 <a href="https://youtube.com/shorts/KT6hzLKWLgA" target="_blank">쇼츠</a> · 클립 <a href="https://naver.me/5Yoplhuk" target="_blank">클립</a>' },
+      { name: "장성 다온 윤해 목소리 쇼츠 (유튜브 전체 공개)", badge: "12/5 공개", cls: "done", desc: '유튜브 <a href="https://youtube.com/shorts/QYYbL60_IhE" target="_blank">QYYbL60_IhE</a> (12번 윤해 · 깻잎 발음 교정본) · 블로그·클립은 성신님 직접 업로드 대기' },
+      { name: "단골가 광주 블로그 · 유튜브 · 클립", badge: "확정 단계", cls: "done", desc: '블로그 <a href="https://blog.naver.com/019601lss/224501404144" target="_blank">224501404144</a> · 유튜브 <a href="https://youtube.com/shorts/KT6hzLKWLgA" target="_blank">쇼츠</a> · 클립 <a href="https://naver.me/5Yoplhuk" target="_blank">클립</a>' },
       { name: "득남불 카메라 (안드로이드 필터 PWA)", badge: "배포 완료", cls: "done", desc: '12/2 오픈 · <a href="https://1318lss-cyber.github.io/sungshin-office/filter/" target="_blank">sungshin-office/filter/</a> (7종 필터·비율·타이머·갤러리 보정)' },
-      { name: "국수나무&덮밥 광주상무직영점 블로그 · 쇼츠 · 클립", badge: "발행 완료", cls: "done", desc: '블로그 <a href="https://blog.naver.com/019601lss/224500257987" target="_blank">224500257987</a> · 유튜브 <a href="https://youtube.com/shorts/l-IJufaTdTY" target="_blank">쇼츠</a> · 클립 <a href="https://naver.me/54KTzEku" target="_blank">클립</a>' },
-      { name: "정박숯불가든 · 죽녹원대들보 쇼츠 · 클립", badge: "공개 완료", cls: "done", desc: '정박 <a href="https://youtube.com/shorts/Pu4IL5QIFNY" target="_blank">쇼츠</a>/<a href="https://naver.me/539rlhBw" target="_blank">클립</a> · 죽녹원 <a href="https://youtube.com/shorts/u3JBzsYkRr8" target="_blank">쇼츠</a>/<a href="https://naver.me/Fns5Tjgl" target="_blank">클립</a>' },
-      { name: "쇼핑 커넥트 삽입 보류 & 말투 기준", badge: "적용 중", cls: "", desc: "커넥트 링크 삽입 보류(12/1 지시) · 019601lss(해요체) / 1318lss(합쇼체 ~습니다)" }
+      { name: "국수나무&덮밥 · 정박숯불가든 · 죽녹원대들보", badge: "발행 완료", cls: "done", desc: '국수나무 <a href="https://blog.naver.com/019601lss/224500257987" target="_blank">블로그</a>/<a href="https://youtube.com/shorts/l-IJufaTdTY" target="_blank">쇼츠</a> · 정박 <a href="https://youtube.com/shorts/Pu4IL5QIFNY" target="_blank">쇼츠</a> · 죽녹원 <a href="https://youtube.com/shorts/u3JBzsYkRr8" target="_blank">쇼츠</a>' },
+      { name: "업로드 원칙 & 말투 기준", badge: "적용 중", cls: "", desc: "네이버 블로그·클립 원고/파일 전달(원격 로그인 중단) · 유튜브만 직접 업로드 · 019601lss(해요체) / 1318lss(합쇼체)" }
     ]
   },
   money: {
     title: "💰 수익화 & 메모",
-    sub: "애드포스트 첫 수익 1,257원이 바로 찍혔고, 크몽 전자책 #890104도 심사 중이에요!",
+    sub: "애드포스트 누적 1,259원(12/3 기준), 크몽 전자책 #890104는 12/10 심사 결과를 기다려요.",
     items: [
-      { name: "네이버 애드포스트 (019601lss · 1318lss)", badge: "첫 수익 1,257원", cls: "done", desc: "두 블로그 모두 정상 승인! 019601lss에서 12/2 기준 1,257원 첫 수익 발생(전환 가능 1,257원)" },
+      { name: "네이버 애드포스트 (019601lss · 1318lss)", badge: "누적 1,259원", cls: "done", desc: "12/2 1,257원 + 12/3 2원 = 1,259원(전환 가능). 12/4분은 오늘 네이버 로그아웃 상태로 미조회" },
       { name: "크몽 전자책 #890104 (29쪽 구매 바이블)", badge: "심사 대기중", cls: "urgent", desc: "12/3 개인 인증 + 카카오뱅크 계좌 등록 후 10,000원 심사 제출 완료(영업일 7일 이내 · 12/10 확인)" },
       { name: "인포크링크 & 당근 비즈프로필", badge: "연결 완료", cls: "done", desc: "인포크링크(link.inpock.co.kr/019601ls)에 디지털 명함 첫 버튼 추가 · 당근 단골 무료 증정 초안 전달 완료" },
       { name: "쿠팡 리뷰 & 브랜드 커넥트", badge: "대기", cls: "", desc: "재택 기자단은 블로그 지수 관리를 위해 제외 확정 · 쿠팡 미작성 19건 및 커넥트 링크 보류 유지" },
