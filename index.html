@@ -405,10 +405,10 @@
     <p class="hero-desc">지도 위 핀이나 상단 탭을 누르면 그 자리의 현황이 바로 열려요.</p>
     <div class="badges">
       <span class="badge"><span class="dot green"></span>애드포스트 누적 1,259원</span>
-      <span class="badge"><span class="dot amber"></span>장성 다온 마감 12/8</span>
+      <span class="badge"><span class="dot green"></span>장성 다온 리뷰 제출 완료</span>
       <span class="badge"><span class="dot amber"></span>오늘 2건 신규 신청</span>
     </div>
-    <p class="hero-desc" style="margin:10px 0 0;font-size:11px;letter-spacing:0.3px;">기준 시각 · 2026.12.07 15:10</p>
+    <p class="hero-desc" style="margin:10px 0 0;font-size:11px;letter-spacing:0.3px;">기준 시각 · 2026.12.07 18:35</p>
   </div>
 
   <div class="map-card">
@@ -438,7 +438,7 @@ const ROOMS = {
       { name: "10:30 발표 확인 — 새 당첨 0건", badge: "확인 완료", cls: "done", desc: "디너의여왕 고메스퀘어·마니팜 키위는 아직 '발표중…' / 포포몬 호텔오후는 미선정 / 리뷰노트는 곱창마당 미선정뿐, 새 알림 없음" },
       { name: "포포몬 최강기통닭아 리뷰 제출 12/12", badge: "12/12(토)", cls: "urgent", desc: "포포몬 상단 '제출 기간 2026-12-12' 배너 = 이 건 · 아직 미방문 · 2~3일 전 카톡 dydwnahs12 예약 후 방문·리뷰 제출" },
       { name: "하노이골목길 방문 요청 메시지 도착", badge: "12/16 마감", cls: "urgent", desc: "디너의여왕 12/07 10:03 '방문 요청' — 체험기간 12/02~12/16, 미체험 시 페널티 · 2~3일 전 전화 010-5812-1561" },
-      { name: "장성 게장맛집 다온 원고·쇼츠 완성", badge: "12/8 마감", cls: "urgent", desc: "12/4 방문 완료 → 블로그 복사용 본문·사진·클립용 영상 전달(직접 업로드 대기) & 윤해 목소리 유튜브 쇼츠 공개 완료" },
+      { name: "장성 게장맛집 다온 블로그 발행·리뷰노트 제출 완료", badge: "12/7 제출", cls: "done", desc: '12/7 18:26 블로그 발행 <a href="https://blog.naver.com/019601lss/224507530873" target="_blank">224507530873</a> → 리뷰노트 #1533006에 URL 등록·사장님 평가 완료 (12/8 마감 지나면 자동 [등록 완료] 전환)' },
       { name: "포포몬 [서구] 황토실방 당첨 (12/21 마감)", badge: "신규 당첨", cls: "done", desc: "12/7 상시선정 완료 · 3만 원 뜨개 원데이 · 사전 예약 필수 010-7789-4500(포포몬 닉네임·방문 일시·인원 전달) · 앞으로 공방/원데이 체험형은 자동 신청 제외" },
       { name: "12/6 제작 · 김건모 콘서트 & 뭉클돈 상무점", badge: "유튜브 공개", cls: "done", desc: "두 곳 모두 블로그 원고·모자이크 사진·윤해 쇼츠 완성 및 유튜브 공개 완료(김건모 쇼츠 1.3천뷰 돌파) · 네이버 직접 업로드 대기" },
       { name: "애드포스트 누적 잔액 1,259원", badge: "12/3 기준", cls: "done", desc: "12/2 1,257원 + 12/3 2원(019601lss 584 · 1318lss 675). 12/4~6분은 네이버 로그아웃 상태로 미조회" },
@@ -457,9 +457,9 @@ const ROOMS = {
   },
   review: {
     title: "📸 리뷰실 · 체험단 당첨 & 마감",
-    sub: "019601lss 계정 기준이에요. 당첨 14건 진행 중이며, 가장 급한 건 12/8(화) 마감 장성 다온입니다.",
+    sub: "019601lss 계정 기준이에요. 당첨 14건 진행 중이고, 장성 다온은 리뷰 제출을 마쳐 12/8 마감 후 자동 [등록 완료]가 됩니다. 다음 급한 건 12/10(목) 충장로 착한흑돼지입니다.",
     items: [
-      { name: "장성 게장맛집 다온 (4만 원)", badge: "12/8(화)", cls: "urgent", desc: "리뷰노트 · 12/4 방문 완료 · 복사용 본문/사진/영상 패키지 전달 완료(성신님 직접 업로드 대기)" },
+      { name: "장성 게장맛집 다온 (4만 원)", badge: "리뷰 제출 완료", cls: "done", desc: '리뷰노트 #1533006 · 12/4 방문 → 12/7 18:26 블로그 발행 <a href="https://blog.naver.com/019601lss/224507530873" target="_blank">224507530873</a> · 리뷰노트 URL 등록·사장님 평가 완료(12/8 마감 지나면 자동 등록 완료)' },
       { name: "충장로 착한흑돼지 (4만 원)", badge: "12/10(목)", cls: "urgent", desc: "디너의여왕 · 동구 황금동 · 평일만 · 2~3일 전 문자 예약 010-9844-8556" },
       { name: "최강기통닭아 (25,000원 자유식사권)", badge: "12/12(토)", cls: "urgent", desc: "포포몬 #353620 · 북구 용봉동 1388-3 · 금·토·일 11:30~17:00 · 최소 2~3일 전 카톡 dydwnahs12 · 010-7146-6458 · 포포몬 '제출 기간 12/12' 배너 대상(아직 미방문)" },
       { name: "나주본갈비 (3.2만 원)", badge: "12/16(수)", cls: "", desc: "포포몬 · 북구 양산동 · 돼지양념갈비+냉면 · 월~토 17~20시(일 불가) · 예약 010-5627-2889" },
@@ -523,7 +523,7 @@ const ROOMS = {
     sub: "12번 윤해 목소리 + 9컷 릴스 스타일 확정! 네이버 블로그·클립은 파일 전달, 유튜브는 직접 업로드해요.",
     items: [
       { name: "뭉클돈 상무점 · 김건모 콘서트 (12/6 완성)", badge: "유튜브 공개", cls: "done", desc: '뭉클돈 <a href="https://youtube.com/shorts/Gmx9p_nI8H0" target="_blank">쇼츠</a> · 김건모 콘서트 <a href="https://youtube.com/shorts/xOGNTuyHp7E" target="_blank">쇼츠</a>(1.3천뷰 돌파!) · 두 곳 모두 블로그 원고·클립 720p 파일 전달 완료' },
-      { name: "장성 다온 윤해 목소리 쇼츠 (유튜브 전체 공개)", badge: "12/5 공개", cls: "done", desc: '유튜브 <a href="https://youtube.com/shorts/QYYbL60_IhE" target="_blank">QYYbL60_IhE</a> (12번 윤해 · 깻잎 발음 교정본) · 블로그·클립은 성신님 직접 업로드 대기' },
+      { name: "장성 다온 윤해 목소리 쇼츠 (유튜브 전체 공개)", badge: "12/5 공개", cls: "done", desc: '유튜브 <a href="https://youtube.com/shorts/QYYbL60_IhE" target="_blank">QYYbL60_IhE</a> (12번 윤해 · 깻잎 발음 교정본) · 블로그 <a href="https://blog.naver.com/019601lss/224507530873" target="_blank">224507530873</a> 12/7 발행·리뷰 제출 완료 · 클립은 미업로드' },
       { name: "단골가 광주 블로그 · 유튜브 · 클립", badge: "확정 단계", cls: "done", desc: '블로그 <a href="https://blog.naver.com/019601lss/224501404144" target="_blank">224501404144</a> · 유튜브 <a href="https://youtube.com/shorts/KT6hzLKWLgA" target="_blank">쇼츠</a> · 클립 <a href="https://naver.me/5Yoplhuk" target="_blank">클립</a>' },
       { name: "득남불 카메라 (안드로이드 필터 PWA)", badge: "배포 완료", cls: "done", desc: '12/2 오픈 · <a href="https://1318lss-cyber.github.io/sungshin-office/filter/" target="_blank">sungshin-office/filter/</a> (7종 필터·비율·타이머·갤러리 보정)' },
       { name: "국수나무&덮밥 · 정박숯불가든 · 죽녹원대들보", badge: "발행 완료", cls: "done", desc: '국수나무 <a href="https://blog.naver.com/019601lss/224500257987" target="_blank">블로그</a>/<a href="https://youtube.com/shorts/l-IJufaTdTY" target="_blank">쇼츠</a> · 정박 <a href="https://youtube.com/shorts/Pu4IL5QIFNY" target="_blank">쇼츠</a> · 죽녹원 <a href="https://youtube.com/shorts/u3JBzsYkRr8" target="_blank">쇼츠</a>' },
