@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<!-- v2 성능지 도면 개편 · 2026-12-09 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14171d">
+<meta name="description" content="매입 현장에서 차량 도면을 눌러 사고·교환 이력을 표시하면 감가가 자동 계산되는 성능점검 체크리스트">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="이성신 체크리스트">
+<title>이성신 매입 현장 체크리스트</title>
+<style>
+:root{
+  --bg:#efebe3; --card:#ffffff; --card2:#f7f5f0;
+  --ink:#14171d; --ink2:#49505d; --ink3:#787f8c;
+  --line:#d8d2c5; --line2:#eae5da;
+  --bar:#14171d; --bar2:#1d2129; --bar-ink:#ffffff; --bar-sub:#a6aebc;
+  --blue:#1d4ed8; --blue-soft:#e9eefc;
+  --red:#c62828; --amber:#a85a00; --green:#0d6b45;
+  --zone:#e9ebf0; --zone-line:#c2c8d3; --zone-ink:#59616f; --body:#f2f4f8; --glass:#cfd8e6; --tire:#2c313a; --rim:#d3d8e0;
+  --c-X:#d92d20; --c-W:#e8590c; --c-A:#b8860b; --c-U:#0f8a4d; --c-C:#7c3aed; --c-T:#be123c;
+  --shadow:0 1px 2px rgba(20,23,29,.05),0 12px 26px -20px rgba(20,23,29,.28);
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0b0d11; --card:#15181e; --card2:#1a1e25;
+    --ink:#eef1f6; --ink2:#b3bbc8; --ink3:#8a92a0;
+    --line:#2b303a; --line2:#23272f;
+    --bar:#0a0c10; --bar2:#14181f; --bar-ink:#ffffff; --bar-sub:#8f98a8;
+    --blue:#8aa8ff; --blue-soft:#1b2440;
+    --red:#ff8a80; --amber:#f0b357; --green:#63d3a0;
+    --zone:#232830; --zone-line:#3a414e; --zone-ink:#9aa3b2; --body:#1b1f27; --glass:#1b212b; --tire:#0c0f14; --rim:#4a5261;
+    --c-X:#ef4b3e; --c-W:#f97316; --c-A:#d9a520; --c-U:#22c26d; --c-C:#9b6bff; --c-T:#f43f6b;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 14px 30px -20px #000;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:Pretendard,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Liberation Sans',Arial,Roboto,sans-serif;
+  font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+input:focus,textarea:focus,select:focus{outline:none}
+input[type=text],input:not([type]){min-width:0}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.top{
+  position:sticky;top:0;z-index:60;
+  background:var(--bar);color:var(--bar-ink);
+  padding:calc(7px + env(safe-area-inset-top)) 12px 10px;
+  box-shadow:0 1px 0 rgba(255,255,255,.07),0 14px 30px -22px #000;
+}
+.top-in{max-width:640px;margin:0 auto}
+.hrow{display:flex;align-items:center;gap:8px;min-height:26px}
+.stamp{
+  flex:none;font-size:11.5px;font-weight:800;letter-spacing:.06em;
+  background:#fff;color:#12151b;border-radius:5px;padding:2px 6px;
+}
+.htitle{font-size:12.5px;font-weight:600;color:var(--bar-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hveh{margin-left:auto;flex:0 1 auto;font-size:14px;font-weight:800;letter-spacing:-.01em;
+  max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#installBtn{flex:none;margin-left:6px;height:24px;padding:0 9px;border-radius:999px;background:#fff;color:#12151b;font-size:10.5px;font-weight:800;letter-spacing:-.01em;border:0;display:inline-flex;align-items:center;gap:3px}
+#installBtn[hidden]{display:none}
+#installBtn:active{opacity:.75}
+.hsum{display:grid;grid-template-columns:1fr 1fr 1.25fr;margin-top:7px;background:var(--bar2);border-radius:12px;overflow:hidden}
+.hs{padding:7px 10px 8px;min-width:0}
+.hs+.hs{border-left:1px solid rgba(255,255,255,.08)}
+.hs span{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--bar-sub)}
+.hs b{display:block;margin-top:1px;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.hs.ded b{color:#ff9e91}
+.hs.final b{font-size:26px;color:#fff;letter-spacing:-.03em;display:inline-block;vertical-align:baseline}
+.hs.final b.empty{font-size:17px;color:var(--bar-sub);font-weight:700}
+.hs.final i{font-style:normal;font-size:12px;color:var(--bar-sub);font-weight:700;margin-left:3px}
+@media (prefers-color-scheme: dark){ .hs.ded b{color:#ffb4a8} }
+
+/* ---------- layout ---------- */
+main{
+  max-width:640px;margin:0 auto;
+  padding:12px 12px calc(92px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px;
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.sec-head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;width:100%;text-align:left}
+.sec-no{flex:none;width:27px;height:27px;border-radius:8px;background:var(--ink);color:var(--card);
+  display:grid;place-items:center;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.sec-t{min-width:0;flex:1}
+.sec-t h2{font-size:17.5px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+.sec-t p{font-size:13px;color:var(--ink3);margin-top:1px}
+.sec-meta{flex:none;font-size:13.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sec-meta.hot{color:var(--red)}
+.chev{flex:none;width:16px;height:16px;color:var(--ink3);transition:transform .18s}
+.sec.closed .chev{transform:rotate(-90deg)}
+.sec.closed .sec-body{display:none}
+.sec-body{padding:0 14px 16px}
+.rule{height:1px;background:var(--line2);margin:0 0 14px}
+
+/* ---------- fields ---------- */
+.field{display:block;margin-top:12px}
+.field>span{display:block;font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:6px}
+.inp{
+  display:flex;align-items:center;gap:8px;min-height:52px;padding:0 12px;
+  background:var(--card2);border:1.5px solid var(--line);border-radius:12px;
+}
+.inp:focus-within{border-color:var(--blue);background:var(--card)}
+.inp input{flex:1;width:100%;min-width:0;border:0;background:none;font-size:18px;font-weight:700;padding:12px 0;letter-spacing:-.01em}
+.inp input::placeholder{color:var(--ink3);font-weight:600}
+.inp .unit{flex:none;font-size:13.5px;font-weight:700;color:var(--ink3)}
+.inp.big input{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.inp.big{min-height:60px}
+textarea.inp{display:block;width:100%;resize:none;font-size:15.5px;font-weight:600;padding:12px;line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- diagram ---------- */
+.stampbar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.stampb{
+  min-height:46px;border-radius:11px;border:1.5px solid var(--line);background:var(--card2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  color:var(--ink2);transition:.12s;
+}
+.stampb b{font-size:15px;font-weight:800;line-height:1;font-family:'JetBrains Mono',monospace}
+.stampb span{font-size:10.5px;font-weight:700;margin-top:3px;opacity:.85}
+.stampb.on{border-color:currentColor;background:var(--card);box-shadow:0 0 0 1.5px currentColor inset;transform:translateY(-1px)}
+.stampb[data-c="X"]{color:var(--c-X)} .stampb[data-c="W"]{color:var(--c-W)} .stampb[data-c="A"]{color:var(--c-A)}
+.stampb[data-c="U"]{color:var(--c-U)} .stampb[data-c="C"]{color:var(--c-C)} .stampb[data-c="T"]{color:var(--c-T)}
+.stampb.on{color:#fff}
+.stampb.on[data-c="X"]{background:var(--c-X);border-color:var(--c-X)}
+.stampb.on[data-c="W"]{background:var(--c-W);border-color:var(--c-W)}
+.stampb.on[data-c="A"]{background:var(--c-A);border-color:var(--c-A)}
+.stampb.on[data-c="U"]{background:var(--c-U);border-color:var(--c-U)}
+.stampb.on[data-c="C"]{background:var(--c-C);border-color:var(--c-C)}
+.stampb.on[data-c="T"]{background:var(--c-T);border-color:var(--c-T)}
+.stampb.on span{opacity:1}
+
+.views{display:flex;flex-direction:column;gap:8px}
+.vrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+figure.view{margin:0;border:1px solid var(--line2);border-radius:12px;background:var(--card2);padding:4px 4px 2px;overflow:hidden}
+figure.view figcaption{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--ink3);text-align:center;margin:2px 0 1px}
+figure.view svg{display:block;width:100%;height:auto;touch-action:manipulation}
+
+.zone{fill:var(--zone);stroke:var(--zone-line);stroke-width:1.3;cursor:pointer;transition:fill .12s,stroke .12s}
+.zone:active{filter:brightness(.94)}
+.zone.on{stroke:rgba(0,0,0,.18);stroke-width:1.5}
+.zone.on[data-code="X"]{fill:var(--c-X)}
+.zone.on[data-code="W"]{fill:var(--c-W)}
+.zone.on[data-code="A"]{fill:var(--c-A)}
+.zone.on[data-code="U"]{fill:var(--c-U)}
+.zone.on[data-code="C"]{fill:var(--c-C)}
+.zone.on[data-code="T"]{fill:var(--c-T)}
+.zone.win{fill:var(--glass)}
+.carbody{fill:var(--body);stroke:var(--zone-line);stroke-width:1.6;pointer-events:none}
+.winline{fill:none;stroke:var(--zone-line);stroke-width:1;pointer-events:none;opacity:.75}
+.fender{fill:none;stroke:var(--zone-line);stroke-width:1.4;pointer-events:none}
+.glass{fill:var(--glass);stroke:var(--zone-line);stroke-width:1.1;pointer-events:none;opacity:.9}
+.wheel{fill:var(--tire);stroke:var(--zone-line);stroke-width:1;pointer-events:none}
+.rim{fill:var(--rim);stroke:none;pointer-events:none}
+.hub{fill:var(--zone-line);pointer-events:none}
+.pn{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:700;font-size:12px;fill:var(--ink2);
+  paint-order:stroke;stroke:var(--card2);stroke-width:3.2px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
+.hit{fill:transparent;cursor:pointer}
+
+.dg-hint{display:block;margin:10px 2px 0;font-size:13px;color:var(--ink3);line-height:1.55;word-break:keep-all}
+.dg-hint b{color:var(--ink2)}
+
+/* part list */
+.plist{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.plist-empty{padding:18px 14px;text-align:center;color:var(--ink3);font-size:14px;line-height:1.5}
+.pitem{padding:10px 12px 12px;border-bottom:1px solid var(--line2)}
+.pitem:last-child{border-bottom:0}
+.pitem-l1{display:flex;align-items:center;gap:8px;min-height:26px}
+.pno{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:700;background:var(--blue-soft);color:var(--blue)}
+.pname{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.prk{flex:none;font-size:11.5px;font-weight:800;color:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.pamt{margin-left:auto;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.pamt i{font-style:normal;font-size:12px;color:var(--ink3);margin-left:1px;font-weight:700}
+.pitem-l2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.codeb{display:flex;align-items:center;gap:5px;min-width:76px;height:42px;padding:0 10px;border-radius:10px;
+  background:var(--card2);border:1.5px solid var(--line);font-size:13px;font-weight:800;color:var(--ink2)}
+.codeb b{font-family:'JetBrains Mono',monospace;font-size:15px}
+.codeb[data-code="X"]{color:var(--c-X);border-color:var(--c-X)}
+.codeb[data-code="W"]{color:var(--c-W);border-color:var(--c-W)}
+.codeb[data-code="A"]{color:var(--c-A);border-color:var(--c-A)}
+.codeb[data-code="U"]{color:var(--c-U);border-color:var(--c-U)}
+.codeb[data-code="C"]{color:var(--c-C);border-color:var(--c-C)}
+.codeb[data-code="T"]{color:var(--c-T);border-color:var(--c-T)}
+.pctf{display:flex;align-items:center;gap:2px;height:42px;padding:0 8px;border-radius:10px;background:var(--card2);border:1.5px solid var(--line)}
+.pctf input{width:46px;border:0;background:none;text-align:right;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;padding:0}
+.pctf i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--ink3)}
+.qtyf{display:flex;align-items:center;gap:2px;height:42px;border-radius:10px;background:var(--card2);border:1.5px solid var(--line);padding:0 4px}
+.qtyf button{width:30px;height:38px;font-size:18px;font-weight:800;color:var(--ink2);line-height:1}
+.qtyf b{min-width:20px;text-align:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.qtyf .x{font-size:12px;color:var(--ink3);font-weight:700;padding-left:4px}
+.posset{display:flex;flex-wrap:wrap;gap:5px}
+.posb{min-width:44px;height:42px;padding:0 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);
+  font-size:13px;font-weight:800;color:var(--ink2)}
+.posb.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.pdel{margin-left:auto;width:42px;height:42px;border-radius:10px;border:1.5px solid var(--line2);color:var(--ink3);font-size:15px}
+
+/* flags */
+.flags{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.flag{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 10px 0 12px;background:var(--card2);
+  border:1px solid var(--line);border-radius:12px}
+.flag>span{font-size:14px;font-weight:800;color:var(--ink2)}
+.seg2{display:flex;margin-left:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px}
+.seg2 button{min-width:52px;height:34px;border-radius:8px;font-size:13.5px;font-weight:800;color:var(--ink3)}
+.seg2 button.on{background:var(--ink);color:var(--card)}
+.seg2 button.on[data-v="1"]{background:var(--red);color:#fff}
+.flag em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;color:var(--ink3);min-width:26px;text-align:right}
+.flag em.auto{color:var(--blue)}
+
+/* ---------- extras ---------- */
+.exgroup{margin-top:12px}
+.exgroup>b{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--ink3);margin:0 2px 6px}
+.xrow{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 12px;background:var(--card2);
+  border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.xrow.on{background:var(--card);border-color:var(--ink2)}
+.xpick{flex:1;display:flex;align-items:center;gap:10px;min-height:54px;text-align:left;min-width:0}
+.xbox{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);background:var(--card);position:relative}
+.xrow.on .xbox{background:var(--ink);border-color:var(--ink)}
+.xrow.on .xbox::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:2px solid var(--card);border-top:0;border-left:0;transform:rotate(42deg)}
+.xnm{font-size:15px;font-weight:700;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xhint{font-size:12px;color:var(--ink3);font-weight:600;white-space:nowrap}
+.xamt{margin-left:auto;flex:none;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.xrow.on .xamt{color:var(--ink)}
+.xedit{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 10px 44px;margin-top:-8px;margin-bottom:6px;background:var(--card2);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px}
+.xrow.on+.xedit{background:var(--card)}
+.xedit[hidden]{display:none}
+.xedit .inp{min-height:44px;padding:0 8px;background:var(--card)}
+.xedit .inp input{font-size:16px;padding:6px 0;text-align:right}
+.xedit .qtyf{background:var(--card)}
+.xaddr{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed var(--line);border-radius:14px;margin-top:10px;background:var(--card2)}
+.xaddr2{display:flex;gap:8px}
+
+/* ---------- checklist ---------- */
+.cat{margin-top:14px;border-top:1px solid var(--line2);padding-top:12px}
+.cat:first-child{border-top:0;padding-top:0;margin-top:0}
+.cat-h{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.cat-h b{font-size:15px;font-weight:800}
+.cat-h span{font-size:12.5px;color:var(--ink3);font-weight:700;margin-left:auto;font-variant-numeric:tabular-nums}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.item[data-s="2"],.item[data-s="3"]{background:var(--card);border-color:var(--ink2)}
+.it-top{display:flex;align-items:baseline;gap:8px;min-height:24px}
+.it-nm{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.it-hint{font-size:12.5px;color:var(--ink3);font-weight:600;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+.seg button{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:14.5px;font-weight:800;color:var(--ink2)}
+.seg button.on{color:#fff;border-color:transparent}
+.seg button.on[data-set="1"]{background:var(--green)}
+.seg button.on[data-set="2"]{background:var(--amber)}
+.seg button.on[data-set="3"]{background:var(--red)}
+.it-cost{display:grid;gap:8px;margin-top:9px}
+.it-cost[hidden]{display:none}
+.it-cost .row{display:flex;gap:6px;align-items:center}
+.qadd{height:40px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:800;color:var(--ink2)}
+.memo{width:100%;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 11px;font-size:14px;font-weight:600}
+.empty-note{padding:14px;text-align:center;color:var(--ink3);font-size:14px}
+
+/* ---------- settlement ---------- */
+.calc{display:flex;flex-direction:column;gap:0}
+.crow{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px dashed var(--line2)}
+.crow:last-of-type{border-bottom:0}
+.crow .k{font-size:14.5px;font-weight:700;color:var(--ink2)}
+.crow .k em{font-style:normal;font-size:12px;color:var(--ink3);font-weight:700;margin-left:4px}
+.crow .v{margin-left:auto;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.crow .v.ded{color:var(--red)}
+.crow .v.dim{color:var(--ink3);font-weight:700}
+.ctotal{display:flex;align-items:flex-end;gap:8px;margin-top:6px;padding:14px 0 4px;border-top:2px solid var(--ink)}
+.ctotal .lab{font-size:15px;font-weight:800;padding-bottom:6px}
+.ctotal .big{margin-left:auto;font-size:34px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.ctotal .big.neg{color:var(--red)}
+.ctotal .unit{font-size:14px;font-weight:800;color:var(--ink3);padding-bottom:5px}
+.vs{margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink2)}
+.vs b{font-weight:800}
+.vs.over b{color:var(--red)}
+.ladder{display:flex;height:10px;border-radius:6px;overflow:hidden;margin-top:12px;background:var(--card2);border:1px solid var(--line2)}
+.ladder i{display:block;height:100%}
+.ladder .keep{background:var(--ink)}
+.ladder .loss{background:var(--red);opacity:.75}
+.checkline{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:11px;border:1px dashed var(--line);background:var(--card2)}
+.checkline .t{font-size:13.5px;font-weight:700;color:var(--ink2);min-width:0}
+.checkline .t b{font-variant-numeric:tabular-nums}
+.sw{margin-left:auto;flex:none;width:52px;height:30px;border-radius:16px;background:var(--line);position:relative;transition:.15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.15s}
+.sw.on{background:var(--green)}
+.sw.on::after{left:25px}
+.resetline{margin-top:16px;text-align:center}
+.resetline button{font-size:13px;font-weight:700;color:var(--ink3);text-decoration:underline;min-height:44px;padding:0 10px}
+.confirm{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line)}
+.confirm p{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.confirm .btns{display:flex;gap:8px}
+.btn{min-height:46px;padding:0 16px;border-radius:11px;font-size:15px;font-weight:800;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.slim{min-height:40px;padding:0 12px;font-size:13.5px}
+
+/* ---------- bottom ---------- */
+.bottom{
+  position:fixed;left:0;right:0;bottom:0;z-index:55;
+  background:color-mix(in srgb, var(--card) 94%, transparent);
+  background:var(--card);
+  backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);
+  border-top:1px solid var(--line);
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+}
+.bottom-in{max-width:640px;margin:0 auto;display:flex;gap:8px}
+.bottom .btn{flex:1;min-height:50px;font-size:15px}
+.bottom .btn.hist{flex:0 0 92px}
+.bottom .btn.primary{flex:1.3}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;margin-left:3px}
+
+/* ---------- sheet / toast ---------- */
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(10,12,16,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-panel{width:100%;max-width:640px;max-height:88vh;background:var(--card);border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -20px 50px -20px #000}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.sheet-head h2{font-size:17px;font-weight:800;flex:1}
+.sheet-x{width:44px;height:44px;border-radius:12px;background:var(--card2);color:var(--ink2);font-size:16px}
+.sheet-body{overflow:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.hist-row{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card2)}
+.hist-top{display:flex;align-items:baseline;gap:8px}
+.hist-top strong{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.hist-time{margin-left:auto;font-size:12px;color:var(--ink3);font-weight:700}
+.hist-meta{font-size:12.5px;color:var(--ink3);margin-top:3px;font-weight:600}
+.hist-money{display:flex;align-items:baseline;gap:6px;margin-top:8px;font-size:14px;color:var(--ink2);font-weight:700}
+.hist-money b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.hist-money b.bad{color:var(--red)}
+.hist-brk{font-size:12px;color:var(--ink3);margin-top:4px;font-weight:600}
+.hist-flags{font-size:12px;color:var(--ink3);margin-top:2px;font-weight:600}
+.hist-actions{display:flex;gap:6px;margin-top:10px}
+.hist-actions .btn{flex:1;min-height:42px;font-size:13.5px}
+.hist-confirm{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.hist-confirm[hidden]{display:none}
+.hist-confirm .btns{display:flex;gap:6px}
+.hist-confirm .btns .btn{flex:1;min-height:42px;font-size:13.5px}
+.hist-confirm span{font-size:13px;font-weight:700;color:var(--ink2)}
+.quiet-danger{color:var(--red);border-color:var(--line)}
+.solid-danger{background:var(--red);border-color:var(--red);color:#fff}
+
+.copy-ta{width:100%;min-height:280px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);
+  padding:12px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12.5px;line-height:1.6;resize:vertical}
+.copy-msg{font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px}
+.copy-msg.fail{color:var(--red)}
+.sheet-actions{display:flex;gap:8px;margin-top:10px}
+.sheet-actions .btn{flex:1;min-height:46px;font-size:14px}
+.player-table .row{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13.5px;font-weight:700}
+.player-table .row b{width:26px;flex:none;color:var(--ink3);font-family:'JetBrains Mono',monospace}
+.player-table .row span{min-width:0;color:var(--ink2);font-weight:600}
+.player-table .row.on span{color:var(--ink);font-weight:700}
+.player-table .row.on b{color:var(--blue)}
+.tickm{margin-left:auto;font-style:normal;color:var(--blue);font-weight:800}
+
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  background:var(--ink);color:var(--card);font-size:14px;font-weight:700;padding:11px 16px;border-radius:12px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:90;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.noscroll{overflow:hidden}
+[hidden]{display:none!important}
+.player-table[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="hrow">
+      <span class="stamp">두드림</span>
+      <span class="htitle">매입 현장 성능점검</span>
+      <span class="hveh" id="hVeh">새 차량</span>
+      <button type="button" id="installBtn" hidden>앱 설치</button>
+    </div>
+    <div class="hsum">
+      <div class="hs"><span>최초 견적가</span><b id="hBase">—</b></div>
+      <div class="hs ded"><span>총 감가</span><b id="hLoss">0</b></div>
+      <div class="hs final"><span>최종 매입가</span><b id="hFinal" class="empty">미입력</b><i id="hFinalU" hidden>만원</i></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ① 견적 -->
+  <section class="card sec" id="secQuote">
+    <button type="button" class="sec-head" id="quoteHead" aria-expanded="true" aria-controls="quoteBody">
+      <span class="sec-no">1</span>
+      <span class="sec-t"><h2>최초 견적가</h2><p>차량 정보와 시작 금액</p></span>
+      <span class="sec-meta" id="quoteMeta">—</span>
+      <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="sec-body" id="quoteBody">
+      <div class="rule"></div>
+      <label class="field">
+        <span>차량 · 번호</span>
+        <div class="inp"><input id="vName" type="text" maxlength="40" autocomplete="off" placeholder="예: 더 뉴 셀토스 386무9457"></div>
+      </label>
+      <div class="two">
+        <label class="field">
+          <span>주행거리</span>
+          <div class="inp"><input id="vKm" type="text" inputmode="numeric" autocomplete="off" placeholder="120,000"><span class="unit">km</span></div>
+        </label>
+        <label class="field">
+          <span>차주 희망가</span>
+          <div class="inp"><input id="vOwner" type="text" inputmode="numeric" autocomplete="off" placeholder="1,950"><span class="unit">만</span></div>
+        </label>
+      </div>
+      <label class="field">
+        <span>최초 견적가</span>
+        <div class="inp big"><input id="vBase" type="text" inputmode="numeric" autocomplete="off" placeholder="1,850"><span class="unit">만원</span></div>
+      </label>
+      <label class="field">
+        <span>현장 메모</span>
+        <textarea class="inp" id="vMemo" rows="2" placeholder="정비 이력, 사고 정황, 협상 포인트"></textarea>
+      </label>
+    </div>
+  </section>
+
+  <!-- ② 사고·교환·수리 -->
+  <section class="card sec" id="secAcc">
+    <div class="sec-head">
+      <span class="sec-no">2</span>
+      <span class="sec-t"><h2>사고 · 교환 · 수리</h2><p>부위를 눌러 표시하면 자동 감가</p></span>
+      <span class="sec-meta" id="accMeta">0곳</span>
+    </div>
+    <div class="sec-body">
+
+      <div class="stampbar" id="stampBar" role="group" aria-label="부호 선택">
+        <button type="button" class="stampb on" data-c="X" aria-pressed="true"><b>X</b><span>교환</span></button>
+        <button type="button" class="stampb" data-c="W" aria-pressed="false"><b>W</b><span>판금</span></button>
+        <button type="button" class="stampb" data-c="A" aria-pressed="false"><b>A</b><span>흠집</span></button>
+        <button type="button" class="stampb" data-c="U" aria-pressed="false"><b>U</b><span>요철</span></button>
+        <button type="button" class="stampb" data-c="C" aria-pressed="false"><b>C</b><span>부식</span></button>
+        <button type="button" class="stampb" data-c="T" aria-pressed="false"><b>T</b><span>손상</span></button>
+      </div>
+
+      <div class="views" id="views">
+        <figure class="view">
+          <figcaption>좌측면 · 도어 · 휀더</figcaption>
+          <div id="svgLeft"></div>
+        </figure>
+        <div class="vrow">
+          <figure class="view">
+            <figcaption>상면 · 후드 · 루프</figcaption>
+            <div id="svgTop"></div>
+          </figure>
+          <figure class="view">
+            <figcaption>하부 · 골격</figcaption>
+            <div id="svgUnder"></div>
+          </figure>
+        </div>
+        <figure class="view">
+          <figcaption>우측면 · 도어 · 휀더</figcaption>
+          <div id="svgRight"></div>
+        </figure>
+      </div>
+
+      <p class="dg-hint"><b>도면의 부위를 누르면</b> 위에서 고른 부호로 체크되고, 다시 누르면 해제됩니다. 외판 3.5% · 골격 6%가 견적가에서 자동으로 감가됩니다.</p>
+
+      <div class="plist" id="accList"></div>
+
+      <button type="button" class="btn slim" id="btnPartTable" style="width:100%;margin-top:10px">부위 번호로 고르기 (19곳)</button>
+      <div class="player-table" id="partTable" hidden></div>
+
+      <div class="flags">
+        <div class="flag">
+          <span>사고이력</span>
+          <div class="seg2" data-flag="acc"><button type="button" data-v="1">있음</button><button type="button" data-v="0">없음</button></div>
+          <em id="flagAccTag">자동</em>
+        </div>
+        <div class="flag">
+          <span>단순수리</span>
+          <div class="seg2" data-flag="simple"><button type="button" data-v="1">있음</button><button type="button" data-v="0">없음</button></div>
+          <em id="flagSimpleTag">자동</em>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 기타 감가 -->
+  <section class="card sec" id="secExtra">
+    <button type="button" class="sec-head" id="extraHead" aria-expanded="true" aria-controls="extraBody">
+      <span class="sec-no">3</span>
+      <span class="sec-t"><h2>기타 감가</h2><p>문콕 · 판금도색 · 타이어 · 휠</p></span>
+      <span class="sec-meta" id="extraMeta">0건</span>
+      <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="sec-body" id="extraBody">
+      <div class="rule"></div>
+      <div id="extraList"></div>
+      <div class="xaddr">
+        <input class="memo" id="xName" type="text" maxlength="24" autocomplete="off" placeholder="직접 추가할 항목 이름">
+        <div class="xaddr2">
+          <div class="inp" style="min-height:46px;flex:1;padding:0 10px;background:var(--card)"><input id="xAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" style="font-size:16px;text-align:right"><span class="unit">만원</span></div>
+          <button type="button" class="btn primary" id="xAdd" style="flex:0 0 86px">추가</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 현장 점검 -->
+  <section class="card sec closed" id="secCheck">
+    <button type="button" class="sec-head" id="checkHead" aria-expanded="false" aria-controls="checkBody">
+      <span class="sec-no">4</span>
+      <span class="sec-t"><h2>현장 점검</h2><p>엔진 · 하부 · 실내 · 서류 (선택)</p></span>
+      <span class="sec-meta" id="checkMeta">0/24</span>
+      <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="sec-body" id="checkBody">
+      <div class="rule"></div>
+      <div id="cats"></div>
+    </div>
+  </section>
+
+  <!-- ⑤ 정산 -->
+  <section class="card sec" id="secSum">
+    <div class="sec-head">
+      <span class="sec-no">5</span>
+      <span class="sec-t"><h2>최종 매입가</h2><p>견적가 − 사고 감가 − 기타 감가</p></span>
+    </div>
+    <div class="sec-body">
+      <div class="calc">
+        <div class="crow"><span class="k">최초 견적가</span><span class="v" id="cBase">—</span></div>
+        <div class="crow"><span class="k">사고·교환 감가<em id="cAccN"></em></span><span class="v ded" id="cAcc">−0</span></div>
+        <div class="crow"><span class="k">기타 감가<em id="cExtraN"></em></span><span class="v ded" id="cExtra">−0</span></div>
+        <div class="ctotal"><span class="lab">최종 매입가</span><span class="big" id="cFinal">—</span><span class="unit" id="cFinalU" hidden>만원</span></div>
+      </div>
+      <div class="vs" id="cVs" hidden></div>
+      <div class="ladder" id="cLadder" hidden><i class="keep" id="ladKeep"></i><i class="loss" id="ladLoss"></i></div>
+      <div class="checkline">
+        <span class="t">현장 점검 수리비 <b id="cCheck">0만</b><em style="font-style:normal;color:var(--ink3)"> · 매입가 반영</em></span>
+        <button type="button" class="sw" id="swCheck" aria-pressed="false" aria-label="점검 수리비 매입가 반영"></button>
+      </div>
+
+      <div class="resetline">
+        <button type="button" id="btnReset">새 차량으로 초기화</button>
+        <div class="confirm" id="resetConfirm" hidden>
+          <p>지금 화면의 차량·부위·기타 감가를 모두 지우고 새 차량으로 시작할까요? 저장한 이력은 그대로 남습니다.</p>
+          <div class="btns">
+            <button type="button" class="btn" id="btnResetNo">취소</button>
+            <button type="button" class="btn danger" id="btnResetYes">초기화</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="bottom">
+  <div class="bottom-in">
+    <button type="button" class="btn hist" id="btnHistory">이력<span class="badge" id="histCount" hidden>0</span></button>
+    <button type="button" class="btn" id="btnCopy">결과 복사</button>
+    <button type="button" class="btn primary" id="btnSave">점검 저장</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <h2 id="sheetTitle">저장한 점검 이력</h2>
+      <button type="button" class="sheet-x" id="sheetClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===================== data ===================== */
+var VF = ['name','km','base','owner','memo'];
+var STATUS_LABEL = ['미점검','정상','경미','수리'];
+var COPY_LABEL = ['미점검','정상','경미/판금','수리/교환'];
+
+var CODES = ['X','W','A','U','C','T'];
+var CODE_NAME = { X:'교환', W:'판금', A:'흠집', U:'요철', C:'부식', T:'손상' };
+
+var CATS = [
+  { id:'ext', no:'01', name:'외판 마감 · 유리', items:[
+    { id:'bumper_f', name:'범퍼 앞',        hint:'도장·유격·크랙' },
+    { id:'bumper_r', name:'범퍼 뒤',        hint:'도장·유격·크랙' },
+    { id:'glass',    name:'유리·고무몰딩',  hint:'크랙·몰딩 들뜸' },
+    { id:'finish',   name:'도장 광택·색차', hint:'광택·색차·물얼룩' }
+  ]},
+  { id:'power', no:'02', name:'엔진 · 미션 · 누유', items:[
+    { id:'engine_nv', name:'엔진 소음·진동',    hint:'공회전·가속' },
+    { id:'mission',   name:'미션 변속·충격',    hint:'정차·주행' },
+    { id:'oil_leak',  name:'오일 누유',         hint:'엔진·미션 오일팬' },
+    { id:'coolant',   name:'냉각수·라디에이터', hint:'수위·누수·팬' },
+    { id:'battery',   name:'배터리·시동',       hint:'시동성·연식' },
+    { id:'subframe',  name:'엔진룸 프레임',     hint:'용접·사고 흔적' }
+  ]},
+  { id:'chassis', no:'03', name:'하부 · 주행 · 소모품', items:[
+    { id:'tire',  name:'타이어 잔존·편마모',   hint:'4짝 마모·제조일' },
+    { id:'brake', name:'브레이크 패드·디스크', hint:'패드 두께' },
+    { id:'susp',  name:'하부 잡소리·쇼바',     hint:'과속방지턱' },
+    { id:'cv',    name:'등속조인트·얼라인먼트', hint:'직진 쏠림' },
+    { id:'rust',  name:'하부 부식·프레임',     hint:'용접·부식' }
+  ]},
+  { id:'cabin', no:'04', name:'실내 · 전장 · 옵션', items:[
+    { id:'hvac',   name:'에어컨·히터',        hint:'냉방·난방' },
+    { id:'navi',   name:'내비·후방카메라',     hint:'화면·영상' },
+    { id:'seat',   name:'전동·통풍·열선시트',  hint:'앞좌석' },
+    { id:'key2',   name:'스마트키·경고등',     hint:'키 수량·계기판' },
+    { id:'window', name:'파워윈도·선루프',     hint:'개폐·도어록' }
+  ]},
+  { id:'docs', no:'05', name:'서류 · 이력', items:[
+    { id:'reg',   name:'등록증·차대번호', hint:'일치·훼손' },
+    { id:'lien',  name:'압류·저당',       hint:'근저당·압류' },
+    { id:'ins',   name:'보험·용도이력',    hint:'사고·영업용' },
+    { id:'flood', name:'침수·악취 흔적',   hint:'시트·하부' }
+  ]}
+];
+
+var ITEMS = [];
+var NAMES = {};
+(function(){
+  for (var c=0;c<CATS.length;c++){
+    for (var i=0;i<CATS[c].items.length;i++){
+      var it = CATS[c].items[i];
+      it.catId = CATS[c].id;
+      ITEMS.push(it);
+      NAMES[it.id] = it.name;
+    }
+  }
+})();
+var TOTAL = ITEMS.length;
+
+var RANKS = [
+  { id:'r1', tone:'1', label:'1랭크', sub:'외판 · 볼트 체결', group:'panel', pct:3.5 },
+  { id:'r2', tone:'2', label:'2랭크', sub:'주요 외판',        group:'panel', pct:3.5 },
+  { id:'ra', tone:'A', label:'A랭크', sub:'주요 골격',        group:'frame', pct:6 },
+  { id:'rb', tone:'B', label:'B랭크', sub:'중대 골격',        group:'frame', pct:6 },
+  { id:'rc', tone:'C', label:'C랭크', sub:'최상위 골격',      group:'frame', pct:6 }
+];
+var RANK_BY_ID = {};
+for (var ri=0; ri<RANKS.length; ri++) RANK_BY_ID[RANKS[ri].id] = RANKS[ri];
+
+var PARTS = [
+  { no:1,  id:'hood',        rank:'r1', name:'후드',                hint:'판금·도장·체결 흔적' },
+  { no:2,  id:'fender_f',    rank:'r1', name:'프론트휀더',          hint:'볼트 체결·도장', pos:['좌','우'] },
+  { no:3,  id:'door',        rank:'r1', name:'도어',                hint:'판금·도장·개폐 유격', pos:['앞좌','앞우','뒤좌','뒤우'] },
+  { no:4,  id:'trunk_lid',   rank:'r1', name:'트렁크리드',          hint:'판금·도장·개폐' },
+  { no:5,  id:'rad_support', rank:'r1', name:'라디에이터 서포트',   hint:'볼트체결부품' },
+  { no:6,  id:'quarter',     rank:'r2', name:'쿼터패널',            hint:'리어휀더 · 용접', pos:['좌','우'] },
+  { no:7,  id:'roof',        rank:'r2', name:'루프패널',            hint:'판금·용접·재도장' },
+  { no:8,  id:'side_sill',   rank:'r2', name:'사이드실 패널',       hint:'판금·부식', pos:['좌','우'] },
+  { no:9,  id:'front_panel', rank:'ra', name:'프론트패널',          hint:'전면 골격' },
+  { no:10, id:'cross_member',rank:'ra', name:'크로스멤버',          hint:'전면 크로스 골격' },
+  { no:11, id:'inside_panel',rank:'ra', name:'인사이드패널',        hint:'휀더 안쪽 패널', pos:['좌','우'] },
+  { no:12, id:'side_member', rank:'rb', name:'사이드멤버',          hint:'하단 세로 골격', pos:['좌','우'] },
+  { no:13, id:'wheel_house', rank:'rb', name:'휠하우스',            hint:'휠 안쪽 하우스', pos:['앞좌','앞우','뒤좌','뒤우'] },
+  { no:14, id:'pillar',      rank:'rb', name:'필러패널',            hint:'A·B·C 필러', pos:['A','B','C'] },
+  { no:15, id:'dash_panel',  rank:'rc', name:'대시패널',            hint:'실내 앞 대시' },
+  { no:16, id:'floor_panel', rank:'rc', name:'플로어패널',          hint:'실내 바닥' },
+  { no:17, id:'trunk_floor', rank:'ra', name:'트렁크플로어',        hint:'트렁크 바닥' },
+  { no:18, id:'rear_panel',  rank:'ra', name:'리어패널',            hint:'후면 골격' },
+  { no:19, id:'pkg_tray',    rank:'rb', name:'패키지트레이',        hint:'트렁크 선반' }
+];
+var PART_BY_ID = {};
+(function(){
+  for (var i=0;i<PARTS.length;i++){
+    var p = PARTS[i], rk = RANK_BY_ID[p.rank];
+    p.rankLabel = rk.label; p.pct = rk.pct; p.group = rk.group; p.tone = rk.tone;
+    PART_BY_ID[p.id] = p;
+  }
+})();
+
+var EXTRAS = [
+  { id:'dong',    name:'문콕 (복원 필요)',      hint:'3~5만/개',   unit:4,  label:'개', group:'외판 손상' },
+  { id:'paint_d', name:'판금도색 (국산차)',     hint:'10~13만/판', unit:11, label:'판', group:'외판 손상' },
+  { id:'paint_i', name:'판금도색 (수입차)',     hint:'15~18만/판', unit:16, label:'판', group:'외판 손상' },
+  { id:'tire',    name:'타이어 트레드 20% 미만', hint:'9~12만/짝',  unit:10, label:'짝', group:'타이어·휠' },
+  { id:'wheel_g', name:'휠 복원 (일반)',        hint:'5~10만/짝',  unit:7,  label:'짝', group:'타이어·휠' },
+  { id:'wheel_d', name:'휠 복원 (다이아 컷팅)', hint:'8~13만/짝',  unit:10, label:'짝', group:'타이어·휠' },
+  { id:'wheel_c', name:'휠 복원 (크롬)',        hint:'10~20만/짝', unit:15, label:'짝', group:'타이어·휠' },
+  { id:'fine',    name:'미납 과태료',           hint:'직접 입력',   unit:0,  label:'건', group:'기타' },
+  { id:'elec',    name:'옵션 고장 (내비·썬루프)', hint:'직접 입력', unit:0,  label:'건', group:'기타' },
+  { id:'repair',  name:'심한 누유 등 정비 필요', hint:'직접 입력',  unit:0,  label:'건', group:'기타' },
+  { id:'key',     name:'키 분실',               hint:'직접 입력',   unit:0,  label:'개', group:'기타' },
+  { id:'glass',   name:'유리·틴팅 필름 손상',   hint:'직접 입력',   unit:0,  label:'장', group:'기타' },
+  { id:'repaint', name:'전체도색 / 색상변경',   hint:'직접 입력',   unit:0,  label:'대', group:'기타' },
+  { id:'recall',  name:'리콜 미이행',           hint:'직접 입력',   unit:0,  label:'건', group:'기타' }
+];
+var EX_BY_ID = {};
+(function(){ for (var i=0;i<EXTRAS.length;i++) EX_BY_ID[EXTRAS[i].id] = EXTRAS[i]; })();
+var EX_GROUPS = ['외판 손상','타이어·휠','기타'];
+
+/* ===================== state ===================== */
+var state = {
+  veh: { name:'', km:'', base:'', owner:'', memo:'' },
+  items: {},
+  acc: {},
+  extra: {},
+  custom: [],
+  flags: { acc:null, simple:null, checkIn:0 }
+};
+(function(){
+  for (var i=0;i<ITEMS.length;i++) state.items[ITEMS[i].id] = { s:0, c:'', m:'' };
+  for (var a=0;a<PARTS.length;a++){
+    var p = PARTS[a];
+    state.acc[p.id] = { on:0, code:'X', qty:1, pct:String(p.pct), amt:'', man:0, pos:{} };
+  }
+  for (var e=0;e<EXTRAS.length;e++) state.extra[EXTRAS[e].id] = { on:0, qty:1, unit:'' };
+})();
+
+var stamp = 'X';
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s==null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function safeSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function safeRemove(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+function digits(v){ return String(v==null?'':v).replace(/[^0-9]/g,''); }
+function fmt(v){
+  var s = digits(v);
+  if (!s) return '';
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function num(v){
+  var d = digits(v);
+  if (!d) return 0;
+  var n = parseInt(d,10);
+  return isNaN(n) ? 0 : n;
+}
+function hasVal(v){ return digits(v) !== ''; }
+function pad2(n){ return n < 10 ? '0'+n : ''+n; }
+function clamp(n,a,b){ return n<a?a:(n>b?b:n); }
+function parsePct(v){
+  var s = String(v==null?'':v).replace(/[^0-9.]/g,'');
+  var i = s.indexOf('.');
+  if (i >= 0) s = s.slice(0,i+1) + s.slice(i+1).replace(/\./g,'');
+  var raw = parseFloat(s);
+  if (isNaN(raw)) raw = 0;
+  var n = clamp(raw, 0, 30);
+  if (n !== raw) s = String(n);
+  return { txt:s, n:n };
+}
+function pctText(v){
+  var n = parseFloat(v);
+  if (isNaN(n)) n = 0;
+  return (Math.round(n*100)/100).toString();
+}
+function posKeys(st){
+  var out = [], k;
+  for (k in st.pos){ if (st.pos.hasOwnProperty(k) && st.pos[k]) out.push(k); }
+  return out;
+}
+
+/* ===================== storage ===================== */
+function itemKey(id){ return 'pc:item:'+id; }
+function vehKey(f){ return 'pc:veh:'+f; }
+function accKey(id){ return 'pc:acc:'+id; }
+function exKey(id){ return 'pc:extra:'+id; }
+
+function loadState(){
+  var i, j;
+  for (i=0;i<VF.length;i++){
+    var f = VF[i], v = safeGet(vehKey(f));
+    if (v !== null) state.veh[f] = v;
+  }
+  for (j=0;j<ITEMS.length;j++){
+    var id = ITEMS[j].id, raw = safeGet(itemKey(id));
+    if (!raw) continue;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== 'object') continue;
+      var s = parseInt(o.s, 10);
+      if (!(s >= 0 && s <= 3)) s = 0;
+      state.items[id] = { s:s, c:(o.c==null?'':digits(o.c)), m:(o.m==null?'':String(o.m)) };
+    } catch(e){}
+  }
+  for (var a=0;a<PARTS.length;a++){
+    var p = PARTS[a], rawA = safeGet(accKey(p.id));
+    if (!rawA) continue;
+    try {
+      var oa = JSON.parse(rawA);
+      if (!oa || typeof oa !== 'object') continue;
+      var pc = parsePct(oa.pct == null ? p.pct : oa.pct);
+      var pos = {};
+      if (oa.pos && typeof oa.pos === 'object'){
+        for (var pk in oa.pos){ if (oa.pos.hasOwnProperty(pk) && oa.pos[pk]) pos[pk] = 1; }
+      }
+      state.acc[p.id] = {
+        on: oa.on ? 1 : 0,
+        code: (typeof oa.code === 'string' && CODE_NAME[oa.code]) ? oa.code : 'X',
+        qty: clamp(parseInt(oa.qty,10) || 1, 1, 20),
+        pct: pc.txt === '' ? String(p.pct) : pc.txt,
+        amt: (oa.amt == null ? '' : digits(oa.amt)),
+        man: oa.man ? 1 : 0,
+        pos: pos
+      };
+    } catch(e){}
+  }
+  for (var e=0;e<EXTRAS.length;e++){
+    var ex = EXTRAS[e], rawE = safeGet(exKey(ex.id));
+    if (!rawE) continue;
+    try {
+      var oe = JSON.parse(rawE);
+      if (!oe || typeof oe !== 'object') continue;
+      state.extra[ex.id] = {
+        on: oe.on ? 1 : 0,
+        qty: clamp(parseInt(oe.qty,10) || 1, 1, 9),
+        unit: (oe.unit == null ? '' : digits(oe.unit))
+      };
+    } catch(e){}
+  }
+  var rawC = safeGet('pc:extra_custom');
+  if (rawC){
+    try {
+      var arr = JSON.parse(rawC);
+      if (arr && arr.length){
+        state.custom = [];
+        for (var k=0;k<arr.length;k++){
+          var c = arr[k] || {};
+          var nm = String(c.name == null ? '' : c.name).replace(/^\s+|\s+$/g,'');
+          if (!nm) continue;
+          state.custom.push({
+            id: String(c.id || ('x'+k)),
+            name: nm.slice(0,24),
+            on: c.on ? 1 : 0,
+            qty: clamp(parseInt(c.qty,10) || 1, 1, 9),
+            unit: (c.unit == null ? '' : digits(c.unit))
+          });
+        }
+      }
+    } catch(e){}
+  }
+  var rawF = safeGet('pc:flags');
+  if (rawF){
+    try {
+      var f2 = JSON.parse(rawF);
+      if (f2 && typeof f2 === 'object'){
+        state.flags.acc = (f2.acc === 0 || f2.acc === 1) ? f2.acc : null;
+        state.flags.simple = (f2.simple === 0 || f2.simple === 1) ? f2.simple : null;
+        state.flags.checkIn = f2.checkIn ? 1 : 0;
+      }
+    } catch(e){}
+  }
+}
+
+function saveItem(id){ safeSet(itemKey(id), JSON.stringify(state.items[id])); }
+function saveVeh(f){ safeSet(vehKey(f), state.veh[f]); }
+function saveAcc(id){ safeSet(accKey(id), JSON.stringify(state.acc[id])); }
+function saveEx(id){
+  if (state.extra[id]) safeSet(exKey(id), JSON.stringify(state.extra[id]));
+  else saveCustom();
+}
+function saveCustom(){ safeSet('pc:extra_custom', JSON.stringify(state.custom)); }
+function saveFlags(){ safeSet('pc:flags', JSON.stringify(state.flags)); }
+
+function persistAll(){
+  for (var i=0;i<VF.length;i++) saveVeh(VF[i]);
+  for (var j=0;j<ITEMS.length;j++) saveItem(ITEMS[j].id);
+  for (var a=0;a<PARTS.length;a++) saveAcc(PARTS[a].id);
+  for (var e=0;e<EXTRAS.length;e++) saveEx(EXTRAS[e].id);
+  saveCustom();
+  saveFlags();
+}
+
+/* ===================== history ===================== */
+function getHistory(){
+  var raw = safeGet('checklist_history');
+  if (!raw) return [];
+  try { var a = JSON.parse(raw); return (a && a.length) ? a : []; } catch(e){ return []; }
+}
+function setHistory(a){ try { safeSet('checklist_history', JSON.stringify(a)); } catch(e){} }
+
+/* ===================== calculations ===================== */
+function accQty(id){
+  var p = PART_BY_ID[id], st = state.acc[id];
+  if (!p || !st) return 1;
+  var pk = posKeys(st);
+  if (p.pos && pk.length) return pk.length;
+  return st.qty || 1;
+}
+function accAmt(id){
+  var p = PART_BY_ID[id], st = state.acc[id];
+  if (!p || !st || !st.on) return 0;
+  if (st.man) return num(st.amt);
+  var base = num(state.veh.base);
+  if (!base) return 0;
+  var pct = parseFloat(st.pct);
+  if (isNaN(pct) || pct < 0) pct = 0;
+  return Math.round(base * pct * accQty(id) / 100);
+}
+function exTotal(id){
+  var st = exGet(id);
+  if (!st) return 0;
+  return num(st.unit) * (st.qty || 1);
+}
+function exGet(id){
+  if (state.extra[id]) return state.extra[id];
+  for (var i=0;i<state.custom.length;i++){ if (state.custom[i].id === id) return state.custom[i]; }
+  return null;
+}
+function exDef(id){ var d = EX_BY_ID[id]; return d ? d.unit : 0; }
+
+function derivedFlags(){
+  var panel = 0, frame = 0;
+  for (var i=0;i<PARTS.length;i++){
+    var p = PARTS[i], st = state.acc[p.id];
+    if (!st || !st.on) continue;
+    if (p.group === 'frame') frame++; else panel++;
+  }
+  return { panel:panel, frame:frame, acc: frame>0?1:0, simple: panel>0?1:0 };
+}
+function resolvedFlags(){
+  var d = derivedFlags();
+  return {
+    acc: (state.flags.acc == null ? d.acc : state.flags.acc),
+    simple: (state.flags.simple == null ? d.simple : state.flags.simple),
+    autoAcc: state.flags.acc == null,
+    autoSimple: state.flags.simple == null,
+    panel: d.panel, frame: d.frame
+  };
+}
+
+function summary(){
+  var r = {
+    total: TOTAL, checked:0, ok:0, warn:0, bad:0,
+    checkLoss:0, missing:0, checkCount:0,
+    accLoss:0, accCount:0,
+    extraLoss:0, extraCount:0
+  };
+  var i;
+  for (i=0;i<ITEMS.length;i++){
+    var st = state.items[ITEMS[i].id];
+    if (st.s > 0) r.checked++;
+    if (st.s === 1) r.ok++;
+    else if (st.s === 2 || st.s === 3){
+      if (st.s === 2) r.warn++; else r.bad++;
+      if (hasVal(st.c)){ r.checkLoss += num(st.c); r.checkCount++; }
+      else r.missing++;
+    }
+  }
+  for (var a=0;a<PARTS.length;a++){
+    var ast = state.acc[PARTS[a].id];
+    if (ast.on){ r.accCount++; r.accLoss += accAmt(PARTS[a].id); }
+  }
+  for (var e=0;e<EXTRAS.length;e++){
+    var est = state.extra[EXTRAS[e].id];
+    if (est.on){ r.extraCount++; r.extraLoss += exTotal(EXTRAS[e].id); }
+  }
+  for (var c=0;c<state.custom.length;c++){
+    if (state.custom[c].on){ r.extraCount++; r.extraLoss += exTotal(state.custom[c].id); }
+  }
+  r.base = num(state.veh.base);
+  r.owner = num(state.veh.owner);
+  r.hasBase = hasVal(state.veh.base);
+  r.checkIn = state.flags.checkIn ? 1 : 0;
+  r.loss = r.accLoss + r.extraLoss + (r.checkIn ? r.checkLoss : 0);
+  r.final = r.hasBase ? (r.base - r.loss) : null;
+  return r;
+}
+
+/* ===================== SVG diagrams ===================== */
+var W = 400;
+
+function pn(x,y,t){
+  return '<text class="pn" x="'+x+'" y="'+y+'">'+t+'</text>';
+}
+
+function sideSVG(mirror){
+  var g = mirror ? ' transform="translate(400,0) scale(-1,1)"' : '';
+  function X(x){ return mirror ? (W - x) : x; }
+  function P(s){
+    if (!mirror) return s;
+    return s.replace(/앞좌/g,'앞우').replace(/뒤좌/g,'뒤우').replace(/좌/g,'우');
+  }
+  var z = '';
+  /* body */
+  z += '<path class="carbody" d="M12,100 L12,80 Q12,60 36,56 L112,52 L150,18 Q156,14 168,14 L258,14 Q270,14 276,19 L314,52 L368,56 Q386,60 386,84 L386,104 Q386,116 372,116 L338,116 A32,32 0 0 0 274,116 L126,116 A32,32 0 0 0 62,116 L30,116 Q12,116 12,100 Z"/>';
+  /* body drop shadow line */
+  z += '<path d="M62,116 A32,32 0 0 1 126,116" fill="none" stroke="var(--zone-line)" stroke-width="1.2"/>';
+  z += '<path d="M274,116 A32,32 0 0 1 338,116" fill="none" stroke="var(--zone-line)" stroke-width="1.2"/>';
+  /* zones */
+  z += '<path class="zone" data-part="fender_f" data-pos="'+P('좌')+'" d="M126,54 L64,58 Q58,60 58,70 L58,116 A32,32 0 0 1 126,116 Z"/>';
+  z += '<rect class="hit" data-part="fender_f" data-pos="'+P('좌')+'" x="56" y="56" width="70" height="60"/>';
+  z += '<path class="zone" data-part="door" data-pos="'+P('앞좌')+'" d="M128,58 L196,58 L196,108 L128,108 Z"/>';
+  z += '<path class="zone win" data-part="door" data-pos="'+P('앞좌')+'" d="M146,26 L196,26 L196,58 L128,58 Z"/>';
+  z += '<path class="zone" data-part="door" data-pos="'+P('뒤좌')+'" d="M200,58 L276,58 L276,108 L200,108 Z"/>';
+  z += '<path class="zone win" data-part="door" data-pos="'+P('뒤좌')+'" d="M200,26 L250,26 L276,58 L200,58 Z"/>';
+  z += '<path class="zone" data-part="side_sill" data-pos="'+P('좌')+'" d="M128,108 L276,108 L276,116 L128,116 Z"/>';
+  z += '<path class="zone" data-part="quarter" data-pos="'+P('좌')+'" d="M280,54 L314,52 L368,56 Q386,60 386,84 L386,106 L340,106 A32,32 0 0 0 280,106 Z"/>';
+  /* window frames */
+  z += '<path class="winline" d="M128,58 L276,58"/>';
+  /* pillar on top */
+  z += '<path class="zone" data-part="pillar" data-pos="B" d="M196,26 L210,26 L210,108 L196,108 Z"/>';
+  z += '<rect class="hit" data-part="pillar" data-pos="B" x="189" y="22" width="28" height="90"/>';
+  /* wheels */
+  z += '<circle class="wheel" cx="94" cy="112" r="26"/><circle class="rim" cx="94" cy="112" r="11"/><circle class="hub" cx="94" cy="112" r="4"/>';
+  z += '<circle class="wheel" cx="306" cy="112" r="26"/><circle class="rim" cx="306" cy="112" r="11"/><circle class="hub" cx="306" cy="112" r="4"/>';
+  z += '<ellipse cx="200" cy="145" rx="166" ry="4.5" fill="rgba(0,0,0,.07)"/>';
+
+  var labels = ''
+    + pn(X(90), 88, '2')
+    + pn(X(166), 86, '3')
+    + pn(X(238), 86, '3')
+    + pn(X(202), 113, '8')
+    + pn(X(328), 86, '6')
+    + pn(X(203), 70, '14');
+
+  return '<svg viewBox="0 0 400 158" role="img" aria-label="차량 옆면 도면">'
+    + '<g'+g+'>'+z+'</g>'+labels+'</svg>';
+}
+
+function topSVG(){
+  var z = '';
+  z += '<path class="carbody" d="M100,10 C62,10 40,20 38,42 L32,96 L32,252 C32,288 60,306 100,306 C140,306 168,288 168,252 L168,96 L162,42 C160,20 138,10 100,10 Z"/>';
+  z += '<path class="zone" data-part="hood" d="M100,16 C72,16 48,24 46,44 L44,84 L156,84 L154,44 C152,24 128,16 100,16 Z"/>';
+  z += '<path class="glass" d="M44,86 L156,86 L160,100 L40,100 Z"/>';
+  z += '<path class="zone" data-part="roof" d="M40,102 L160,102 L160,210 L40,210 Z"/>';
+  z += '<path class="glass" d="M40,212 L160,212 L156,224 L44,224 Z"/>';
+  z += '<path class="zone" data-part="trunk_lid" d="M46,226 L154,226 L154,292 C154,298 140,301 100,301 C60,301 46,298 46,292 Z"/>';
+  z += '<path class="fender" d="M32,92 q-9,26 0,52"/>';
+  z += '<path class="fender" d="M168,92 q9,26 0,52"/>';
+  z += '<path class="fender" d="M32,220 q-9,26 0,52"/>';
+  z += '<path class="fender" d="M168,220 q9,26 0,52"/>';
+  var labels = pn(100,58,'1') + pn(100,160,'7') + pn(100,266,'4');
+  return '<svg viewBox="0 0 200 330" role="img" aria-label="차량 상면 도면">'+z+labels+'</svg>';
+}
+
+function underSVG(){
+  function bar(part,pos,x,y,w,h,lx,ly,lbl,hit){
+    var s = '<rect class="zone" data-part="'+part+'"'+(pos?' data-pos="'+pos+'"':'')+' x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3"/>';
+    if (hit) s += '<rect class="hit" data-part="'+part+'"'+(pos?' data-pos="'+pos+'"':'')+' x="'+x+'" y="'+(y-(hit-h)/2)+'" width="'+w+'" height="'+hit+'"/>';
+    return s;
+  }
+  var z = '';
+  z += '<rect x="12" y="8" width="176" height="314" rx="16" fill="var(--body)" stroke="var(--zone-line)" stroke-width="1.6"/>';
+  z += bar('front_panel','',46,16,108,15, 100,26.5,'9',22);
+  z += bar('rad_support','',50,34,100,14, 100,44,'5',20);
+  z += bar('cross_member','',54,52,92,14, 100,62,'10',20);
+  z += '<rect class="zone" data-part="side_member" data-pos="좌" x="22" y="70" width="13" height="222" rx="4"/>';
+  z += '<rect class="zone" data-part="side_member" data-pos="우" x="165" y="70" width="13" height="222" rx="4"/>';
+  z += '<rect class="zone" data-part="wheel_house" data-pos="앞좌" x="38" y="72" width="34" height="38" rx="8"/>';
+  z += '<rect class="zone" data-part="wheel_house" data-pos="앞우" x="128" y="72" width="34" height="38" rx="8"/>';
+  z += '<rect class="zone" data-part="wheel_house" data-pos="뒤좌" x="38" y="212" width="34" height="38" rx="8"/>';
+  z += '<rect class="zone" data-part="wheel_house" data-pos="뒤우" x="128" y="212" width="34" height="38" rx="8"/>';
+  z += '<rect class="zone" data-part="inside_panel" x="84" y="74" width="32" height="34" rx="5"/>';
+  z += bar('dash_panel','',46,116,108,14, 100,126,'15',20);
+  z += '<rect class="zone" data-part="floor_panel" x="60" y="134" width="80" height="66" rx="6"/>';
+  z += bar('pkg_tray','',74,206,52,16, 100,217,'19',20);
+  z += '<rect class="zone" data-part="trunk_floor" x="74" y="228" width="52" height="44" rx="6"/>';
+  z += bar('rear_panel','',46,282,108,15, 100,292,'18',22);
+
+  var labels = ''
+    + pn(100,26,'9') + pn(100,44,'5') + pn(100,61,'10')
+    + '<text class="pn" x="28" y="190" transform="rotate(-90 28 190)">12</text>'
+    + '<text class="pn" x="171" y="190" transform="rotate(-90 171 190)">12</text>'
+    + pn(55,90,'13') + pn(145,90,'13') + pn(55,230,'13') + pn(145,230,'13')
+    + pn(100,94,'11')
+    + pn(100,126,'15') + pn(100,172,'16') + pn(100,217,'19') + pn(100,254,'17') + pn(100,292,'18');
+  return '<svg viewBox="0 0 200 330" role="img" aria-label="차량 하부 골격 도면">'+z+labels+'</svg>';
+}
+
+function paintPartTable(){
+  var rows = $('partTable').querySelectorAll('.row');
+  for (var i=0;i<rows.length;i++){
+    var b = rows[i].querySelector('b');
+    var no = parseInt(b.textContent,10);
+    var p = null;
+    for (var k=0;k<PARTS.length;k++){ if (PARTS[k].no === no){ p = PARTS[k]; break; } }
+    if (!p) continue;
+    var on = !!state.acc[p.id].on;
+    rows[i].classList.toggle('on', on);
+    var tick = rows[i].querySelector('.tickm');
+    if (!tick){ tick = document.createElement('i'); tick.className = 'tickm'; rows[i].appendChild(tick); }
+    tick.textContent = on ? '✓' : '';
+  }
+}
+
+function buildDiagram(){
+  $('svgLeft').innerHTML = sideSVG(false);
+  $('svgRight').innerHTML = sideSVG(true);
+  $('svgTop').innerHTML = topSVG();
+  $('svgUnder').innerHTML = underSVG();
+
+  var t = '';
+  for (var i=0;i<PARTS.length;i++){
+    t += '<div class="row"><b>'+PARTS[i].no+'</b><span>'+esc(PARTS[i].name)+'</span></div>';
+  }
+  $('partTable').innerHTML = t;
+}
+
+function paintDiagram(){
+  var nodes = document.querySelectorAll('[data-part]');
+  for (var i=0;i<nodes.length;i++){
+    var el = nodes[i];
+    var id = el.getAttribute('data-part');
+    var pos = el.getAttribute('data-pos');
+    var st = state.acc[id];
+    var on = false;
+    if (st && st.on){
+      if (!pos || !PART_BY_ID[id].pos) on = true;
+      else on = posKeys(st).length ? !!st.pos[pos] : true;
+    }
+    if (on){
+      el.classList.add('on');
+      el.setAttribute('data-code', st.code);
+    } else {
+      el.classList.remove('on');
+      el.removeAttribute('data-code');
+    }
+  }
+}
+
+/* ===================== render: header + settlement ===================== */
+function renderHeader(s){
+  s = s || summary();
+  var nm = String(state.veh.name||'').replace(/^\s+|\s+$/g,'');
+  $('hVeh').textContent = nm || '새 차량';
+  $('hBase').textContent = s.hasBase ? fmt(s.base) : '—';
+  $('hLoss').textContent = s.loss ? '−'+fmt(s.loss) : '0';
+  var f = $('hFinal'), u = $('hFinalU');
+  if (s.final == null){
+    f.textContent = '미입력'; f.className = 'empty'; u.hidden = true;
+  } else {
+    f.textContent = (s.final < 0 ? '−' : '') + fmt(Math.abs(s.final));
+    f.className = (s.final < 0 ? 'neg' : '');
+    u.hidden = false;
+  }
+  $('quoteMeta').textContent = s.hasBase ? fmt(s.base)+'만' : (nm || '미입력');
+  $('quoteMeta').className = 'sec-meta' + (s.hasBase ? '' : '');
+}
+
+function renderCalc(s){
+  s = s || summary();
+  $('cBase').textContent = s.hasBase ? fmt(s.base)+'만' : '—';
+  $('cBase').className = 'v' + (s.hasBase ? '' : ' dim');
+  $('cAcc').textContent = s.accLoss ? '−'+fmt(s.accLoss)+'만' : '0';
+  $('cAcc').className = 'v ded' + (s.accLoss ? '' : ' dim');
+  $('cAccN').textContent = s.accCount ? s.accCount+'곳' : '';
+  $('cExtra').textContent = s.extraLoss ? '−'+fmt(s.extraLoss)+'만' : '0';
+  $('cExtra').className = 'v ded' + (s.extraLoss ? '' : ' dim');
+  $('cExtraN').textContent = s.extraCount ? s.extraCount+'건' : '';
+
+  var big = $('cFinal'), u = $('cFinalU');
+  if (s.final == null){
+    big.textContent = '—'; big.className = 'big'; u.hidden = true;
+  } else {
+    big.textContent = (s.final < 0 ? '−' : '') + fmt(Math.abs(s.final));
+    big.className = 'big' + (s.final < 0 ? ' neg' : '');
+    u.hidden = false;
+  }
+
+  var vs = $('cVs');
+  if (s.owner > 0 && s.final != null){
+    var d = s.final - s.owner;
+    vs.hidden = false;
+    vs.className = 'vs' + (d > 0 ? ' over' : '');
+    vs.innerHTML = '차주 희망가 '+fmt(s.owner)+'만원 · ' + (d === 0 ? '동일'
+      : (d < 0 ? '여유 <b>'+fmt(-d)+'만원</b>' : '<b>'+fmt(d)+'만원 초과</b>'));
+  } else if (s.owner > 0){
+    vs.hidden = false; vs.className = 'vs';
+    vs.innerHTML = '차주 희망가 <b>'+fmt(s.owner)+'만원</b>';
+  } else {
+    vs.hidden = true;
+  }
+
+  var lad = $('cLadder');
+  if (!s.hasBase || s.base <= 0 || s.loss <= 0){ lad.hidden = true; }
+  else {
+    lad.hidden = false;
+    var keep = Math.max(0, Math.min(s.final, s.base));
+    $('ladKeep').style.width = (keep/Math.max(s.base,1)*100)+'%';
+    $('ladLoss').style.width = (Math.min(s.loss, s.base)/Math.max(s.base,1)*100)+'%';
+  }
+
+  $('cCheck').textContent = s.checkLoss ? fmt(s.checkLoss)+'만' : '0만';
+  var cl = document.querySelector('.checkline .t em');
+  if (cl) cl.textContent = s.checkIn ? ' · 매입가 반영' : ' · 매입가 미반영';
+  var sw = $('swCheck');
+  sw.classList.toggle('on', !!s.checkIn);
+  sw.setAttribute('aria-pressed', s.checkIn ? 'true' : 'false');
+}
+
+function renderFlags(){
+  var f = resolvedFlags();
+  var segs = document.querySelectorAll('.seg2');
+  for (var i=0;i<segs.length;i++){
+    var key = segs[i].getAttribute('data-flag');
+    var val = key === 'acc' ? f.acc : f.simple;
+    var btns = segs[i].querySelectorAll('button');
+    for (var b=0;b<btns.length;b++){
+      var on = parseInt(btns[b].getAttribute('data-v'),10) === val;
+      btns[b].classList.toggle('on', on);
+      btns[b].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  $('flagAccTag').textContent = f.autoAcc ? '자동' : '수동';
+  $('flagAccTag').className = f.autoAcc ? 'auto' : '';
+  $('flagSimpleTag').textContent = f.autoSimple ? '자동' : '수동';
+  $('flagSimpleTag').className = f.autoSimple ? 'auto' : '';
+}
+
+/* ===================== render: parts ===================== */
+function partRowHtml(p){
+  var st = state.acc[p.id];
+  var amt = accAmt(p.id);
+  var pk = posKeys(st);
+  var qty = accQty(p.id);
+  var h = '<div class="pitem" data-pid="'+p.id+'">';
+  h += '<div class="pitem-l1">'
+    +  '<span class="pno">'+p.no+'</span>'
+    +  '<span class="pname">'+esc(p.name)+'</span>'
+    +  '<span class="prk">'+p.rankLabel+'</span>'
+    +  '<span class="pamt">'+fmt(amt)+'<i>만</i></span>'
+    + '</div>';
+  h += '<div class="pitem-l2">'
+    +  '<button type="button" class="codeb" data-cycle="'+p.id+'" data-code="'+st.code+'"><b>'+st.code+'</b>'+CODE_NAME[st.code]+'</button>'
+    +  '<label class="pctf"><input type="text" inputmode="decimal" data-pct="'+p.id+'" value="'+esc(pctText(st.pct))+'"><i>%</i></label>';
+  if (p.pos && pk.length){
+    h += '<span class="qtyf" style="padding:0 8px"><span class="x">×</span><b>'+qty+'</b></span>';
+  } else {
+    h += '<span class="qtyf"><button type="button" data-q="'+p.id+'" data-d="-1" aria-label="수량 줄이기">−</button><b>'+qty+'</b><button type="button" data-q="'+p.id+'" data-d="1" aria-label="수량 늘리기">+</button></span>';
+  }
+  h += '<button type="button" class="pdel" data-del="'+p.id+'" aria-label="'+esc(p.name)+' 삭제">✕</button>';
+  h += '</div>';
+  if (p.pos){
+    h += '<div class="pitem-l2"><div class="posset">';
+    for (var i=0;i<p.pos.length;i++){
+      var pv = p.pos[i];
+      h += '<button type="button" class="posb'+(st.pos[pv]?' on':'')+'" data-posbtn="'+p.id+'" data-pos="'+pv+'">'+pv+'</button>';
+    }
+    h += '</div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function renderParts(){
+  var s = summary();
+  var h = '';
+  var n = 0;
+  for (var i=0;i<PARTS.length;i++){
+    var st = state.acc[PARTS[i].id];
+    if (st && st.on){ h += partRowHtml(PARTS[i]); n++; }
+  }
+  var host = $('accList');
+  if (!n){
+    host.innerHTML = '<div class="plist-empty">아직 표시한 부위가 없어요.<br>위 도면에서 부위를 눌러 주세요.</div>';
+  } else {
+    host.innerHTML = h;
+  }
+  $('accMeta').textContent = s.accCount ? (s.accCount+'곳 · '+fmt(s.accLoss)+'만') : '0곳';
+  $('accMeta').className = 'sec-meta' + (s.accCount ? ' hot' : '');
+}
+
+function updatePartAmounts(){
+  for (var i=0;i<PARTS.length;i++){
+    var p = PARTS[i], st = state.acc[p.id];
+    if (!st.on) continue;
+    var row = $('accList').querySelector('[data-pid="'+p.id+'"]');
+    if (!row) continue;
+    var el = row.querySelector('.pamt');
+    if (el) el.innerHTML = fmt(accAmt(p.id))+'<i>만</i>';
+  }
+}
+function updateAccMeta(){
+  var s = summary();
+  $('accMeta').textContent = s.accCount ? (s.accCount+'곳 · '+fmt(s.accLoss)+'만') : '0곳';
+  $('accMeta').className = 'sec-meta' + (s.accCount ? ' hot' : '');
+}
+
+/* ===================== render: extras ===================== */
+function exRowHtml(e, isCustom){
+  var st = exGet(e.id);
+  if (!st) return '';
+  var total = num(st.unit) * st.qty;
+  var sumTxt = st.on ? (total ? fmt(total)+'만' : '—') : '';
+  var h = '<div class="xrow'+(st.on?' on':'')+'" data-ex="'+e.id+'">'
+    + '<button type="button" class="xpick" data-extoggle="'+e.id+'" aria-pressed="'+(st.on?'true':'false')+'">'
+    +   '<span class="xbox"></span>'
+    +   '<span class="xnm">'+esc(e.name)+'</span>'
+    +   '<span class="xhint">'+esc(e.hint || '')+'</span>'
+    + '</button>'
+    + '<span class="xamt" data-exsum="'+e.id+'">'+esc(sumTxt)+'</span>'
+    + '</div>'
+    + '<div class="xedit" data-exedit="'+e.id+'"'+(st.on?'':' hidden')+'>';
+  if (isCustom){
+    h += '<input class="memo" type="text" maxlength="24" data-exname="'+e.id+'" value="'+esc(e.name)+'" aria-label="항목 이름" style="flex:1 0 100%;min-width:0">';
+  }
+  h += '<div class="inp" style="min-height:44px;width:104px;padding:0 8px"><input type="text" inputmode="numeric" data-exunit="'+e.id+'" value="'+esc(fmt(st.unit))+'" placeholder="0" style="font-size:16px;text-align:right"><span class="unit">만</span></div>'
+    +  '<span class="qtyf"><button type="button" data-exq="'+e.id+'" data-d="-1" aria-label="수량 줄이기">−</button><b data-exqty="'+e.id+'">'+st.qty+'</b><button type="button" data-exq="'+e.id+'" data-d="1" aria-label="수량 늘리기">+</button></span>';
+  if (isCustom){
+    h += '<button type="button" class="pdel" data-exdel="'+e.id+'" aria-label="항목 지우기" style="margin-left:0;flex:none">✕</button>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function buildExtras(){
+  var h = '', i;
+  for (var g=0;g<EX_GROUPS.length;g++){
+    var grp = EX_GROUPS[g], rows = '';
+    for (i=0;i<EXTRAS.length;i++){
+      if (EXTRAS[i].group === grp) rows += exRowHtml(EXTRAS[i], false);
+    }
+    if (!rows) continue;
+    h += '<div class="exgroup"><b>'+esc(grp)+'</b>'+rows+'</div>';
+  }
+  if (state.custom.length){
+    h += '<div class="exgroup"><b>직접 추가</b>';
+    for (i=0;i<state.custom.length;i++) h += exRowHtml(state.custom[i], true);
+    h += '</div>';
+  }
+  $('extraList').innerHTML = h;
+  renderExtraMeta();
+}
+
+function renderExtraMeta(s){
+  s = s || summary();
+  $('extraMeta').textContent = s.extraCount ? (s.extraCount+'건 · '+fmt(s.extraLoss)+'만') : '0건';
+  $('extraMeta').className = 'sec-meta' + (s.extraCount ? ' hot' : '');
+}
+
+function updateExSum(id){
+  var st = exGet(id);
+  if (!st) return;
+  var el = $('extraList').querySelector('[data-exsum="'+id+'"]');
+  if (el){
+    var total = exTotal(id);
+    el.textContent = st.on ? (total ? fmt(total)+'만' : '—') : '';
+  }
+}
+
+/* ===================== render: checklist ===================== */
+function itemHtml(it){
+  var st = state.items[it.id];
+  var q = '';
+  var adds = [10,30,50];
+  for (var i=0;i<adds.length;i++){
+    q += '<button type="button" class="qadd" data-add="'+adds[i]+'" data-addid="'+it.id+'">+'+adds[i]+'</button>';
+  }
+  return '<div class="item" data-id="'+it.id+'" data-s="'+st.s+'">'
+    +  '<div class="it-top"><span class="it-nm">'+esc(it.name)+'</span><span class="it-hint">'+esc(it.hint)+'</span></div>'
+    +  '<div class="seg">'
+    +    '<button type="button" data-set="1" data-iid="'+it.id+'" class="'+(st.s===1?'on':'')+'" aria-pressed="'+(st.s===1?'true':'false')+'">정상</button>'
+    +    '<button type="button" data-set="2" data-iid="'+it.id+'" class="'+(st.s===2?'on':'')+'" aria-pressed="'+(st.s===2?'true':'false')+'">경미</button>'
+    +    '<button type="button" data-set="3" data-iid="'+it.id+'" class="'+(st.s===3?'on':'')+'" aria-pressed="'+(st.s===3?'true':'false')+'">수리</button>'
+    +  '</div>'
+    +  '<div class="it-cost"'+(st.s>=2?'':' hidden')+'>'
+    +    '<div class="row">'
+    +      '<div class="inp" style="min-height:44px;flex:1;padding:0 10px"><input type="text" inputmode="numeric" data-cost="'+it.id+'" value="'+esc(fmt(st.c))+'" placeholder="0" style="font-size:16px;text-align:right"><span class="unit">만</span></div>'
+    +      q
+    +    '</div>'
+    +    '<input class="memo" type="text" autocomplete="off" placeholder="메모 — 예: 앞휀더 볼트 풀린 흔적" value="'+esc(st.m)+'" data-memo="'+it.id+'">'
+    +  '</div>'
+    + '</div>';
+}
+
+function buildCats(){
+  var h = '';
+  for (var c=0;c<CATS.length;c++){
+    var cat = CATS[c];
+    h += '<div class="cat" data-cat="'+cat.id+'">'
+      + '<div class="cat-h"><b>'+esc(cat.name)+'</b><span data-cat-count="'+cat.id+'">0/'+cat.items.length+'</span></div>';
+    for (var i=0;i<cat.items.length;i++) h += itemHtml(cat.items[i]);
+    h += '</div>';
+  }
+  $('cats').innerHTML = h;
+  renderCatCounts();
+}
+
+function renderCatCounts(){
+  var host = $('cats'), done = 0;
+  for (var c=0;c<CATS.length;c++){
+    var cat = CATS[c], n = 0;
+    for (var i=0;i<cat.items.length;i++){
+      var st = state.items[cat.items[i].id];
+      if (st.s > 0) n++;
+    }
+    done += n;
+    var el = host.querySelector('[data-cat-count="'+cat.id+'"]');
+    if (el) el.textContent = n+'/'+cat.items.length;
+  }
+  $('checkMeta').textContent = done+'/'+TOTAL;
+}
+
+function applyItem(id){
+  var el = $('cats').querySelector('.item[data-id="'+id+'"]');
+  if (!el) return;
+  var st = state.items[id];
+  el.setAttribute('data-s', st.s);
+  var btns = el.querySelectorAll('.seg button');
+  for (var i=0;i<btns.length;i++){
+    var on = parseInt(btns[i].getAttribute('data-set'),10) === st.s;
+    btns[i].classList.toggle('on', on);
+    btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  var cost = el.querySelector('.it-cost');
+  if (cost) cost.hidden = st.s < 2;
+}
+
+/* ===================== refresh ===================== */
+/* 전체 다시 그리기 (부위 토글·불러오기·초기화 때) */
+function refreshAll(){
+  var s = summary();
+  renderHeader(s);
+  renderCalc(s);
+  renderFlags();
+  renderParts();
+  renderExtraMeta(s);
+  renderCatCounts();
+  paintDiagram();
+  paintPartTable();
+}
+/* 금액만 갱신 (입력 중 목록을 다시 그리지 않음) */
+function refreshMoney(){
+  var s = summary();
+  renderHeader(s);
+  renderCalc(s);
+  renderExtraMeta(s);
+}
+var refresh = refreshAll;
+
+/* ===================== actions: parts ===================== */
+function partTap(id, pos){
+  var p = PART_BY_ID[id], st = state.acc[id];
+  if (!p || !st) return;
+  var wasOn = !!st.on;
+  var turningOn;
+  if (!pos){
+    turningOn = !wasOn;
+    st.on = wasOn ? 0 : 1;
+  } else {
+    var had = wasOn && !!st.pos[pos];
+    turningOn = !had;
+    if (had){
+      delete st.pos[pos];
+      if (!posKeys(st).length) st.on = 0;
+    } else {
+      st.on = 1;
+      st.pos[pos] = 1;
+    }
+  }
+  if (st.on && !st.man) st.amt = '';
+  if (turningOn) st.code = stamp;
+  if (st.on && !hasVal(state.veh.base)) toast('최초 견적가를 넣으면 감가가 계산돼요');
+  saveAcc(id);
+  refreshAll();
+}
+
+function cycleCode(id){
+  var st = state.acc[id];
+  if (!st) return;
+  var i = CODES.indexOf(st.code);
+  st.code = CODES[(i+1) % CODES.length];
+  saveAcc(id);
+  paintDiagram();
+  var row = $('accList').querySelector('[data-pid="'+id+'"]');
+  if (row){
+    var b = row.querySelector('.codeb');
+    if (b){ b.setAttribute('data-code', st.code); b.innerHTML = '<b>'+st.code+'</b>'+CODE_NAME[st.code]; }
+  }
+  renderParts();
+}
+
+/* ===================== actions: extras ===================== */
+function toggleExtra(id, on){
+  var st = exGet(id);
+  if (!st) return;
+  st.on = on ? 1 : 0;
+  if (st.on && !hasVal(st.unit) && exDef(id) > 0) st.unit = String(exDef(id));
+  if (state.extra[id]) saveEx(id); else saveCustom();
+  var row = $('extraList').querySelector('.xrow[data-ex="'+id+'"]');
+  if (row){
+    row.classList.toggle('on', !!st.on);
+    var pick = row.querySelector('.xpick');
+    if (pick) pick.setAttribute('aria-pressed', st.on ? 'true' : 'false');
+  }
+  var ed = $('extraList').querySelector('[data-exedit="'+id+'"]');
+  if (ed) ed.hidden = !st.on;
+  var ui = $('extraList').querySelector('[data-exunit="'+id+'"]');
+  if (ui) ui.value = fmt(st.unit);
+  updateExSum(id);
+  refreshMoney();
+}
+
+function addCustom(){
+  var nm = String($('xName').value || '').replace(/^\s+|\s+$/g,'');
+  if (!nm){ toast('항목 이름을 적어 주세요'); $('xName').focus(); return; }
+  var unit = digits($('xAmt').value);
+  state.custom.push({
+    id: 'x' + Date.now().toString(36) + Math.floor(Math.random()*100),
+    name: nm.slice(0,24), on: 1, qty: 1, unit: unit
+  });
+  saveCustom();
+  $('xName').value = ''; $('xAmt').value = '';
+  buildExtras();
+  refreshMoney();
+  toast('직접 항목을 추가했어요');
+}
+
+/* ===================== actions: vehicle ===================== */
+function onVehInput(e){
+  var f = e.target.getAttribute('data-veh');
+  if (!f) return;
+  if (f === 'km' || f === 'base' || f === 'owner'){
+    var d = digits(e.target.value);
+    state.veh[f] = d;
+    e.target.value = fmt(d);
+  } else {
+    state.veh[f] = e.target.value;
+  }
+  saveVeh(f);
+  renderHeader();
+  if (f === 'base'){ updatePartAmounts(); }
+  refreshMoney();
+}
+
+function syncVehInputs(){
+  $('vName').value = state.veh.name || '';
+  $('vKm').value = fmt(state.veh.km);
+  $('vBase').value = fmt(state.veh.base);
+  $('vOwner').value = fmt(state.veh.owner);
+  $('vMemo').value = state.veh.memo || '';
+}
+
+/* ===================== history ===================== */
+function renderHistBadge(){
+  var n = getHistory().length, b = $('histCount');
+  b.textContent = n; b.hidden = (n === 0);
+}
+function fmtAt(iso){
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var now = new Date();
+  var y = (d.getFullYear() !== now.getFullYear()) ? (d.getFullYear()+'.') : '';
+  return y + pad2(d.getMonth()+1)+'.'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+function cloneItems(){
+  var o = {};
+  for (var i=0;i<ITEMS.length;i++){
+    var id = ITEMS[i].id, st = state.items[id];
+    o[id] = { s:st.s, c:st.c, m:st.m };
+  }
+  return o;
+}
+function cloneAcc(){
+  var o = {};
+  for (var i=0;i<PARTS.length;i++){
+    var id = PARTS[i].id, st = state.acc[id];
+    o[id] = { on:st.on, code:st.code, qty:accQty(id), pct:st.pct, man:st.man,
+      amt: st.on ? String(accAmt(id)) : st.amt, pos: posKeys(st) };
+  }
+  return o;
+}
+function cloneExtra(){
+  var o = {};
+  for (var i=0;i<EXTRAS.length;i++){
+    var id = EXTRAS[i].id, st = state.extra[id];
+    o[id] = { on:st.on, qty:st.qty, unit:st.unit };
+  }
+  return o;
+}
+function cloneCustom(){
+  var a = [];
+  for (var i=0;i<state.custom.length;i++){
+    var c = state.custom[i];
+    a.push({ id:c.id, name:c.name, on:c.on, qty:c.qty, unit:c.unit });
+  }
+  return a;
+}
+
+function saveCurrent(){
+  if (!String(state.veh.name || '').replace(/^\s+|\s+$/g,'')){
+    toast('차량명을 먼저 입력해 주세요');
+    openQuote();
+    $('vName').focus();
+    return;
+  }
+  var s = summary(), f = resolvedFlags();
+  var entry = {
+    id: 'h'+Date.now()+Math.floor(Math.random()*1000),
+    at: new Date().toISOString(),
+    veh: { name:state.veh.name, km:state.veh.km, base:state.veh.base, owner:state.veh.owner, memo:state.veh.memo },
+    items: cloneItems(), acc: cloneAcc(), extra: cloneExtra(), custom: cloneCustom(),
+    flags: { acc:f.acc, simple:f.simple, checkIn: s.checkIn },
+    flagsRaw: { acc: state.flags.acc, simple: state.flags.simple, checkIn: state.flags.checkIn }
+  };
+  entry.sig = JSON.stringify({v:entry.veh, i:entry.items, a:entry.acc, e:entry.extra, c:entry.custom, f:entry.flags});
+  var h = getHistory();
+  if (h.length && h[0] && h[0].sig === entry.sig){ toast('방금 저장한 점검과 같아요'); return; }
+  h.unshift(entry);
+  if (h.length > 40) h = h.slice(0, 40);
+  setHistory(h);
+  renderHistBadge();
+  toast('이력에 저장했어요 · '+h.length+'대');
+}
+
+function sumEntry(e){
+  var r = { total:TOTAL, checked:0, ok:0, warn:0, bad:0, checkLoss:0, accLoss:0, accCount:0,
+    extraLoss:0, extraCount:0, base:0, owner:0, final:null, hasBase:false, acc:0, simple:0 };
+  var v = (e && e.veh) ? e.veh : {};
+  r.base = num(v.base); r.owner = num(v.owner); r.hasBase = hasVal(v.base);
+  var its = (e && e.items) ? e.items : {}, i;
+  for (i=0;i<ITEMS.length;i++){
+    var o = its[ITEMS[i].id] || {};
+    var s = parseInt(o.s, 10);
+    if (!(s >= 0 && s <= 3)) s = 0;
+    if (s > 0) r.checked++;
+    if (s === 1) r.ok++;
+    else if (s === 2 || s === 3){
+      if (s === 2) r.warn++; else r.bad++;
+      if (hasVal(o.c)) r.checkLoss += num(o.c);
+    }
+  }
+  var acc = (e && e.acc) ? e.acc : {}, panel = 0, frame = 0;
+  for (i=0;i<PARTS.length;i++){
+    var p = PARTS[i], ao = acc[p.id];
+    if (!ao || !ao.on) continue;
+    r.accCount++;
+    r.accLoss += num(ao.amt);
+    if (p.group === 'frame') frame++; else panel++;
+  }
+  var ex = (e && e.extra) ? e.extra : {};
+  for (i=0;i<EXTRAS.length;i++){
+    var eo = ex[EXTRAS[i].id];
+    if (!eo || !eo.on) continue;
+    r.extraCount++;
+    r.extraLoss += num(eo.unit) * (parseInt(eo.qty,10) || 1);
+  }
+  var cs = (e && e.custom) ? e.custom : [];
+  for (i=0;i<cs.length;i++){
+    var co = cs[i];
+    if (!co || !co.on) continue;
+    r.extraCount++;
+    r.extraLoss += num(co.unit) * (parseInt(co.qty,10) || 1);
+  }
+  if (e && e.flags && typeof e.flags === 'object'){
+    r.acc = e.flags.acc ? 1 : 0;
+    r.simple = e.flags.simple ? 1 : 0;
+    r.checkIn = e.flags.checkIn ? 1 : 0;
+  } else {
+    r.acc = frame > 0 ? 1 : 0;
+    r.simple = panel > 0 ? 1 : 0;
+    r.checkIn = 0;
+  }
+  r.loss = r.accLoss + r.extraLoss + (r.checkIn ? r.checkLoss : 0);
+  r.final = r.hasBase ? (r.base - r.loss) : null;
+  return r;
+}
+
+function renderHistory(){
+  var h = getHistory(), el = $('sheetBody');
+  if (!h.length){
+    el.innerHTML = '<div class="empty-note">아직 저장한 이력이 없어요.<br>점검을 마치고 <b>점검 저장</b>을 누르면<br>여기에 차량별로 쌓입니다.</div>';
+    return;
+  }
+  var html = '';
+  for (var i=0;i<h.length;i++){
+    var e = h[i] || {}, s = sumEntry(e);
+    var nm = (e.veh && e.veh.name) ? e.veh.name : '이름 없는 차량';
+    var km = (e.veh && digits(e.veh.km)) ? fmt(e.veh.km)+'km' : '주행거리 미입력';
+    html += '<div class="hist-row" data-hid="'+esc(e.id)+'">'
+      + '<div class="hist-top"><strong>'+esc(nm)+'</strong><span class="hist-time">'+esc(fmtAt(e.at))+'</span></div>'
+      + '<div class="hist-meta">'+esc(km)+' · 점검 '+s.checked+'/'+s.total+' · 정상 '+s.ok+' · 경미 '+s.warn+' · 수리 '+s.bad+'</div>'
+      + '<div class="hist-money"><span>최초 <b>'+(fmt(s.base)||'—')+'</b></span><span>→</span>'
+      +   '<span>최종 <b class="'+(s.final!=null && s.final<0?'bad':'')+'">'+(s.final==null?'—':fmt(s.final))+'</b>만원</span></div>'
+      + '<div class="hist-brk">감가 '+fmt(s.loss)+' · 사고 '+fmt(s.accLoss)+' · 기타 '+fmt(s.extraLoss)+' · 점검 '+fmt(s.checkLoss)+'</div>'
+      + '<div class="hist-flags">사고이력 '+(s.acc?'있음':'없음')+' · 단순수리 '+(s.simple?'있음':'없음')+'</div>'
+      + '<div class="hist-actions">'
+      +   '<button type="button" class="btn" data-act="load">불러오기</button>'
+      +   '<button type="button" class="btn quiet-danger" data-act="del">삭제</button>'
+      + '</div>'
+      + '<div class="hist-confirm" hidden><span class="hc-txt"></span><div class="btns">'
+      +   '<button type="button" class="btn" data-act="no">취소</button>'
+      +   '<button type="button" class="btn solid-danger" data-act="ok">확인</button>'
+      + '</div></div>'
+      + '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function draftHasData(){
+  if (String(state.veh.name||'').replace(/^\s+|\s+$/g,'')) return true;
+  if (digits(state.veh.base) || digits(state.veh.owner) || digits(state.veh.km)) return true;
+  if (String(state.veh.memo||'').replace(/^\s+|\s+$/g,'')) return true;
+  for (var i=0;i<ITEMS.length;i++){
+    var st = state.items[ITEMS[i].id];
+    if (st.s > 0 || hasVal(st.c) || st.m) return true;
+  }
+  for (var a=0;a<PARTS.length;a++){ if (state.acc[PARTS[a].id].on) return true; }
+  for (var e=0;e<EXTRAS.length;e++){ if (state.extra[EXTRAS[e].id].on) return true; }
+  for (var c=0;c<state.custom.length;c++){ if (state.custom[c].on) return true; }
+  return false;
+}
+
+function askRow(row, act){
+  var conf = row.querySelector('.hist-confirm');
+  if (!conf) return;
+  row.setAttribute('data-pending', act);
+  var txt = conf.querySelector('.hc-txt');
+  var okb = conf.querySelector('[data-act="ok"]');
+  if (act === 'load'){
+    if (txt) txt.textContent = '작성 중인 점검이 이 이력으로 바뀝니다.';
+    if (okb) okb.textContent = '불러오기';
+  } else {
+    if (txt) txt.textContent = '이 이력을 지울까요? 되돌릴 수 없어요.';
+    if (okb) okb.textContent = '삭제';
+  }
+  conf.hidden = false;
+  var acts = row.querySelector('.hist-actions');
+  if (acts) acts.hidden = true;
+}
+function clearConfirm(row){
+  row.removeAttribute('data-pending');
+  var conf = row.querySelector('.hist-confirm');
+  if (conf) conf.hidden = true;
+  var acts = row.querySelector('.hist-actions');
+  if (acts) acts.hidden = false;
+}
+
+function loadEntry(id){
+  var h = getHistory(), e = null, i;
+  for (i=0;i<h.length;i++){ if (h[i] && h[i].id === id){ e = h[i]; break; } }
+  if (!e){ toast('이력을 찾지 못했어요'); return; }
+  var v = e.veh || {};
+  for (i=0;i<VF.length;i++){
+    var f = VF[i];
+    var val = (v[f] == null ? '' : String(v[f]));
+    state.veh[f] = (f === 'km' || f === 'base' || f === 'owner') ? digits(val) : val;
+  }
+  var its = e.items || {};
+  for (i=0;i<ITEMS.length;i++){
+    var iid = ITEMS[i].id, o = its[iid] || {};
+    var s = parseInt(o.s, 10);
+    if (!(s >= 0 && s <= 3)) s = 0;
+    state.items[iid] = { s:s, c:(o.c==null?'':digits(o.c)), m:(o.m==null?'':String(o.m)) };
+  }
+  var acc = e.acc || {};
+  for (i=0;i<PARTS.length;i++){
+    var p = PARTS[i], ao = acc[p.id] || {};
+    var pc = parsePct(ao.pct == null ? p.pct : ao.pct);
+    var pos = {};
+    if (ao.pos && ao.pos.length){
+      for (var k=0;k<ao.pos.length;k++) pos[ao.pos[k]] = 1;
+    }
+    state.acc[p.id] = {
+      on: ao.on ? 1 : 0,
+      code: (typeof ao.code === 'string' && CODE_NAME[ao.code]) ? ao.code : 'X',
+      qty: clamp(parseInt(ao.qty,10) || 1, 1, 20),
+      pct: pc.txt === '' ? String(p.pct) : pc.txt,
+      amt: (ao.amt == null ? '' : digits(ao.amt)),
+      man: ao.man ? 1 : 0,
+      pos: pos
+    };
+  }
+  var ex = e.extra || {};
+  state.extra = {};
+  for (i=0;i<EXTRAS.length;i++){
+    var exd = EXTRAS[i], eo = ex[exd.id] || {};
+    state.extra[exd.id] = { on: eo.on?1:0, qty: clamp(parseInt(eo.qty,10)||1,1,9), unit: (eo.unit==null?'':digits(eo.unit)) };
+  }
+  state.custom = [];
+  var cs = e.custom || [];
+  for (i=0;i<cs.length;i++){
+    var co = cs[i] || {};
+    var cnm = String(co.name==null?'':co.name).replace(/^\s+|\s+$/g,'');
+    if (!cnm) continue;
+    state.custom.push({ id:String(co.id||('x'+i)), name:cnm.slice(0,24), on:co.on?1:0, qty:clamp(parseInt(co.qty,10)||1,1,9), unit:(co.unit==null?'':digits(co.unit)) });
+  }
+  var fr = e.flagsRaw || {};
+  state.flags = {
+    acc: (fr.acc === 0 || fr.acc === 1) ? fr.acc : null,
+    simple: (fr.simple === 0 || fr.simple === 1) ? fr.simple : null,
+    checkIn: fr.checkIn ? 1 : 0
+  };
+
+  persistAll();
+  syncVehInputs();
+  buildCats();
+  buildExtras();
+  refresh();
+  closeSheet();
+  toast('불러왔어요 — '+(state.veh.name || '이름 없는 차량'));
+}
+
+function deleteEntry(id){
+  var h = getHistory(), out = [];
+  for (var i=0;i<h.length;i++){ if (!h[i] || h[i].id !== id) out.push(h[i]); }
+  setHistory(out);
+  renderHistBadge();
+  renderHistory();
+  toast('이력을 지웠어요');
+}
+
+/* ===================== copy ===================== */
+function buildText(){
+  var s = summary(), f = resolvedFlags(), L = [], i;
+  L.push('[두드림 매입 현장 점검]');
+  L.push('차량: ' + (state.veh.name ? state.veh.name : '(미입력)'));
+  if (digits(state.veh.km)) L.push('주행거리: ' + fmt(state.veh.km) + 'km');
+  L.push('');
+  L.push('■ 매입가');
+  L.push(' 최초 견적가: ' + (s.hasBase ? fmt(s.base)+'만원' : '미입력'));
+  if (s.owner > 0) L.push(' 차주 희망가: ' + fmt(s.owner) + '만원');
+  L.push(' 사고·교환 감가: ' + (s.accLoss ? '-'+fmt(s.accLoss) : '0') + '만원' + (s.accCount ? ' ('+s.accCount+'곳)' : ''));
+  L.push(' 기타 감가: ' + (s.extraLoss ? '-'+fmt(s.extraLoss) : '0') + '만원' + (s.extraCount ? ' ('+s.extraCount+'건)' : ''));
+  if (s.final != null){
+    L.push(' ─────────');
+    L.push(' 최종 매입가: ' + (s.final<0?'-':'') + fmt(Math.abs(s.final)) + '만원');
+    if (s.owner > 0){
+      var d = s.final - s.owner;
+      L.push(' 희망가 대비: ' + (d===0?'동일':(d<0?fmt(-d)+'만원 여유':fmt(d)+'만원 초과')));
+    }
+  } else {
+    L.push(' 최종 매입가: 최초 견적가 미입력');
+  }
+  if (s.checkLoss > 0){
+    L.push(' 현장 점검 수리비: ' + fmt(s.checkLoss) + '만원 (' + (s.checkIn ? '매입가 반영' : '참고, 매입가 미반영') + ')');
+  }
+  L.push('');
+
+  L.push('■ 사고·교환·수리 — 감가 ' + fmt(s.accLoss) + '만원');
+  L.push(' 사고이력: ' + (f.acc?'있음':'없음') + ' · 단순수리: ' + (f.simple?'있음':'없음')
+    + (f.autoAcc && f.autoSimple ? ' (자동 판정)' : ''));
+  var any = false;
+  for (var r=0;r<PARTS.length;r++){
+    var p = PARTS[r], st = state.acc[p.id];
+    if (!st.on) continue;
+    any = true;
+    var pk = posKeys(st);
+    L.push(' · ' + p.rankLabel + ' ' + p.no + '.' + p.name
+      + (pk.length ? ' ['+pk.join('·')+']' : '')
+      + ' ' + st.code + '(' + CODE_NAME[st.code] + ')'
+      + (accQty(p.id) > 1 ? ' ×'+accQty(p.id) : '')
+      + ' · ' + pctText(st.pct) + '% · ' + fmt(accAmt(p.id)) + '만원');
+  }
+  if (!any) L.push(' · 기록된 부위 없음');
+  L.push('');
+
+  L.push('■ 기타 감가 — ' + fmt(s.extraLoss) + '만원');
+  var anyEx = false;
+  for (i=0;i<EXTRAS.length;i++){
+    var ex = EXTRAS[i], es = state.extra[ex.id];
+    if (!es.on) continue;
+    anyEx = true;
+    L.push(' · ' + ex.name + (es.qty>1 ? ' '+es.qty+ex.label+' × '+fmt(num(es.unit))+'만원 = '+fmt(num(es.unit)*es.qty)+'만원' : ' — '+fmt(num(es.unit))+'만원'));
+  }
+  for (i=0;i<state.custom.length;i++){
+    var cu = state.custom[i];
+    if (!cu.on) continue;
+    anyEx = true;
+    L.push(' · ' + cu.name + (cu.qty>1 ? ' '+cu.qty+'개 × '+fmt(num(cu.unit))+'만원 = '+fmt(num(cu.unit)*cu.qty)+'만원' : ' — '+fmt(num(cu.unit))+'만원'));
+  }
+  if (!anyEx) L.push(' · 없음');
+  L.push('');
+
+  if (s.checkLoss > 0 || s.warn + s.bad > 0){
+    L.push('■ 현장 점검' + (s.checkLoss > 0 ? ' 수리비 — '+fmt(s.checkLoss)+'만원' : ' 이상 항목'));
+    for (var cc=0;cc<CATS.length;cc++){
+      var cat = CATS[cc], lines = [];
+      for (var ii=0;ii<cat.items.length;ii++){
+        var it = cat.items[ii], ist = state.items[it.id];
+        if (ist.s >= 2){
+          lines.push(' · ' + it.name + ' — ' + COPY_LABEL[ist.s] + ' '
+            + (hasVal(ist.c) ? fmt(ist.c)+'만원' : '수리비 미입력') + (ist.m ? ' · '+ist.m : ''));
+        }
+      }
+      if (lines.length){
+        L.push(' ['+cat.name+']');
+        for (var li=0;li<lines.length;li++) L.push(lines[li]);
+      }
+    }
+    L.push('');
+  }
+
+  L.push('■ 점검 ' + s.checked + '/' + s.total + ' · 정상 ' + s.ok + ' · 경미 ' + s.warn + ' · 수리 ' + s.bad
+    + (s.checked < s.total ? ' · 미점검 ' + (s.total - s.checked) : ''));
+  if (s.missing) L.push(' (수리비 미입력 ' + s.missing + '건)');
+  L.push('');
+  if (String(state.veh.memo||'').replace(/^\s+|\s+$/g,'')) L.push('현장 메모: ' + String(state.veh.memo).replace(/^\s+|\s+$/g,''));
+  L.push('작성: ' + fmtAt(new Date().toISOString()));
+  return L.join('\n');
+}
+
+function legacyCopy(text, cb){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly','');
+  ta.style.position='fixed'; ta.style.top='0'; ta.style.left='-9999px'; ta.style.opacity='0';
+  document.body.appendChild(ta);
+  var ok = false;
+  try { ta.focus(); ta.select(); if (ta.setSelectionRange) ta.setSelectionRange(0,text.length); ok = document.execCommand('copy'); }
+  catch(e){ ok = false; }
+  document.body.removeChild(ta);
+  cb(ok);
+}
+var copySeq = 0;
+function doCopy(text){
+  copySeq++;
+  var my = copySeq, settled = false;
+  function done(ok){
+    if (settled || my !== copySeq) return;
+    settled = true; setCopyMsg(ok);
+  }
+  setTimeout(function(){ if (!settled && my === copySeq){ settled = true; setCopyMsg(false); } }, 1200);
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ legacyCopy(text, done); });
+  } else legacyCopy(text, done);
+}
+function setCopyMsg(ok){
+  var m = $('copyMsg');
+  if (!m) return;
+  if (ok){
+    m.className = 'copy-msg';
+    m.textContent = '클립보드에 복사했어요. 붙여넣기 하세요. 안 되면 아래 내용을 길게 눌러 전체 선택하세요.';
+  } else {
+    m.className = 'copy-msg fail';
+    m.textContent = '자동 복사가 안 되는 화면이에요. 아래 내용을 길게 눌러 전체 선택한 뒤 복사하세요.';
+    var box = $('copyTa');
+    if (box){ box.focus(); if (box.select) box.select(); }
+  }
+}
+
+function copyResult(){
+  var text = buildText();
+  openSheet('점검 결과 텍스트');
+  $('sheetBody').innerHTML =
+      '<p class="copy-msg" id="copyMsg">복사 중…</p>'
+    + '<textarea class="copy-ta" id="copyTa" readonly>'+esc(text)+'</textarea>'
+    + '<div class="sheet-actions">'
+    +   '<button type="button" class="btn" id="copySelect">전체 선택</button>'
+    +   '<button type="button" class="btn primary" id="copyAgain">다시 복사</button>'
+    + '</div>';
+  var again = $('copyAgain');
+  if (again) again.addEventListener('click', function(){ doCopy(text); });
+  var sel = $('copySelect');
+  if (sel) sel.addEventListener('click', function(){
+    var box = $('copyTa'); if (!box) return; box.focus(); if (box.select) box.select();
+  });
+  var ta = $('copyTa');
+  if (ta){ ta.focus(); if (ta.select) ta.select(); }
+  doCopy(text);
+}
+
+/* ===================== sheets ===================== */
+function openSheet(title){
+  $('sheetTitle').textContent = title;
+  $('toast').classList.remove('show');
+  $('sheet').hidden = false;
+  document.body.classList.add('noscroll');
+}
+function closeSheet(){
+  $('sheet').hidden = true;
+  document.body.classList.remove('noscroll');
+  $('sheetBody').innerHTML = '';
+}
+function openHistory(){
+  openSheet('저장한 점검 이력');
+  renderHistory();
+}
+
+/* ===================== reset ===================== */
+function doReset(){
+  for (var i=0;i<ITEMS.length;i++){
+    var id = ITEMS[i].id;
+    state.items[id] = { s:0, c:'', m:'' };
+    safeRemove(itemKey(id));
+  }
+  for (var k=0;k<VF.length;k++){ state.veh[VF[k]] = ''; safeRemove(vehKey(VF[k])); }
+  for (var a=0;a<PARTS.length;a++){
+    var p = PARTS[a];
+    state.acc[p.id] = { on:0, code:'X', qty:1, pct:String(p.pct), amt:'', man:0, pos:{} };
+    safeRemove(accKey(p.id));
+  }
+  for (var e=0;e<EXTRAS.length;e++){
+    state.extra[EXTRAS[e].id] = { on:0, qty:1, unit:'' };
+    safeRemove(exKey(EXTRAS[e].id));
+  }
+  state.custom = [];
+  state.flags = { acc:null, simple:null, checkIn:0 };
+  safeRemove('pc:extra_custom');
+  safeRemove('pc:flags');
+
+  syncVehInputs();
+  buildCats();
+  buildExtras();
+  refresh();
+  $('resetConfirm').hidden = true;
+  toast('새 차량으로 초기화했어요');
+  try { window.scrollTo({top:0, behavior:'smooth'}); } catch(e){ window.scrollTo(0,0); }
+}
+
+/* ===================== toast ===================== */
+var toastTimer = null;
+function toast(msg){
+  if (!$('sheet').hidden) return;
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2300);
+}
+
+/* ===================== collapse ===================== */
+function openQuote(){
+  $('secQuote').classList.remove('closed');
+  $('quoteHead').setAttribute('aria-expanded','true');
+}
+
+/* ===================== bind ===================== */
+function bind(){
+  /* section collapse */
+  $('quoteHead').addEventListener('click', function(){
+    var c = $('secQuote').classList.toggle('closed');
+    this.setAttribute('aria-expanded', c ? 'false' : 'true');
+  });
+  $('extraHead').addEventListener('click', function(){
+    var c = $('secExtra').classList.toggle('closed');
+    this.setAttribute('aria-expanded', c ? 'false' : 'true');
+  });
+  $('checkHead').addEventListener('click', function(){
+    var c = $('secCheck').classList.toggle('closed');
+    this.setAttribute('aria-expanded', c ? 'false' : 'true');
+  });
+
+  /* vehicle */
+  ['vName','vKm','vBase','vOwner','vMemo'].forEach(function(id){
+    var el = $(id);
+    var f = el.getAttribute('data-veh') || ({vName:'name',vKm:'km',vBase:'base',vOwner:'owner',vMemo:'memo'})[id];
+    el.setAttribute('data-veh', f);
+    el.addEventListener('input', onVehInput);
+    el.addEventListener('focus', function(){ if (el.select) el.select(); });
+    if (id === 'vBase'){
+      el.addEventListener('change', function(){
+        if (hasVal(state.veh.base) && String(state.veh.name||'').replace(/^\s+|\s+$/g,'')){
+          $('secQuote').classList.add('closed');
+          $('quoteHead').setAttribute('aria-expanded','false');
+        }
+      });
+    }
+  });
+
+  /* stamps */
+  $('stampBar').addEventListener('click', function(e){
+    var b = e.target.closest('[data-c]');
+    if (!b) return;
+    stamp = b.getAttribute('data-c');
+    var all = $('stampBar').querySelectorAll('.stampb');
+    for (var i=0;i<all.length;i++){
+      var onb = all[i] === b;
+      all[i].classList.toggle('on', onb);
+      all[i].setAttribute('aria-pressed', onb ? 'true' : 'false');
+    }
+  });
+
+  /* diagram */
+  ['svgLeft','svgRight','svgTop','svgUnder'].forEach(function(pid){
+    $(pid).addEventListener('click', function(e){
+      var t = e.target.closest('[data-part]');
+      if (!t) return;
+      partTap(t.getAttribute('data-part'), t.getAttribute('data-pos') || null);
+    });
+  });
+
+  /* part table toggle */
+  $('btnPartTable').addEventListener('click', function(){
+    var pt = $('partTable');
+    pt.hidden = !pt.hidden;
+    this.textContent = pt.hidden ? '부위 번호로 고르기 (19곳)' : '부위 번호표 접기';
+  });
+  $('partTable').addEventListener('click', function(e){
+    var row = e.target.closest('.row');
+    if (!row) return;
+    var no = parseInt(row.querySelector('b').textContent,10);
+    var p = null;
+    for (var i=0;i<PARTS.length;i++){ if (PARTS[i].no === no){ p = PARTS[i]; break; } }
+    if (!p) return;
+    partTap(p.id, null);
+  });
+
+  /* part list interactions */
+  $('accList').addEventListener('click', function(e){
+    var t = e.target;
+    var cyc = t.closest('[data-cycle]');
+    if (cyc){ cycleCode(cyc.getAttribute('data-cycle')); return; }
+    var del = t.closest('[data-del]');
+    if (del){ partTap(del.getAttribute('data-del'), null); return; }
+    var q = t.closest('[data-q]');
+    if (q){
+      var id = q.getAttribute('data-q');
+      var st = state.acc[id];
+      var n = clamp((st.qty||1) + parseInt(q.getAttribute('data-d'),10), 1, 20);
+      st.qty = n; st.man = 0; st.amt = String(accAmt(id));
+      saveAcc(id);
+      var qb = $('accList').querySelector('[data-pid="'+id+'"] .qtyf b');
+      if (qb) qb.textContent = n;
+      updatePartAmounts();
+      updateAccMeta();
+      refreshMoney();
+      return;
+    }
+    var pb = t.closest('[data-posbtn]');
+    if (pb){ partTap(pb.getAttribute('data-posbtn'), pb.getAttribute('data-pos')); return; }
+  });
+  $('accList').addEventListener('input', function(e){
+    var t = e.target;
+    var pid = t.getAttribute('data-pct');
+    if (!pid) return;
+    var st = state.acc[pid];
+    var pv = parsePct(t.value);
+    st.pct = pv.txt === '' ? '0' : pv.txt;
+    st.man = 0;
+    st.amt = String(accAmt(pid));
+    saveAcc(pid);
+    var row = $('accList').querySelector('[data-pid="'+pid+'"]');
+    if (row){
+      var amt = row.querySelector('.pamt');
+      if (amt) amt.innerHTML = fmt(accAmt(pid))+'<i>만</i>';
+    }
+    refreshMoney();
+    updateAccMeta();
+    paintDiagram();
+  });
+
+  /* flags */
+  document.querySelectorAll('.seg2').forEach(function(seg){
+    seg.addEventListener('click', function(e){
+      var b = e.target.closest('button');
+      if (!b) return;
+      var key = seg.getAttribute('data-flag');
+      state.flags[key] = parseInt(b.getAttribute('data-v'),10);
+      saveFlags();
+      renderFlags();
+    });
+  });
+
+  /* extras */
+  $('extraList').addEventListener('click', function(e){
+    var t = e.target;
+    var tg = t.closest('[data-extoggle]');
+    if (tg){
+      var id = tg.getAttribute('data-extoggle');
+      var st = exGet(id);
+      toggleExtra(id, !(st && st.on));
+      return;
+    }
+    var q = t.closest('[data-exq]');
+    if (q){
+      var id2 = q.getAttribute('data-exq');
+      var st2 = exGet(id2);
+      var n = clamp((st2.qty||1) + parseInt(q.getAttribute('data-d'),10), 1, 9);
+      if (n === st2.qty) return;
+      st2.qty = n;
+      if (state.extra[id2]) saveEx(id2); else saveCustom();
+      var b = $('extraList').querySelector('[data-exqty="'+id2+'"]');
+      if (b) b.textContent = n;
+      updateExSum(id2);
+      refreshMoney();
+      return;
+    }
+    var del = t.closest('[data-exdel]');
+    if (del){
+      var id3 = del.getAttribute('data-exdel');
+      var out = [];
+      for (var i=0;i<state.custom.length;i++){ if (state.custom[i].id !== id3) out.push(state.custom[i]); }
+      state.custom = out;
+      saveCustom();
+      buildExtras();
+      refreshMoney();
+      toast('항목을 지웠어요');
+      return;
+    }
+  });
+  $('extraList').addEventListener('input', function(e){
+    var t = e.target;
+    var uid = t.getAttribute('data-exunit');
+    if (uid){
+      var st = exGet(uid);
+      if (!st) return;
+      st.unit = digits(t.value);
+      t.value = fmt(st.unit);
+      if (state.extra[uid]) saveEx(uid); else saveCustom();
+      updateExSum(uid);
+      refreshMoney();
+      return;
+    }
+    var nid = t.getAttribute('data-exname');
+    if (nid){
+      for (var i=0;i<state.custom.length;i++){
+        if (state.custom[i].id === nid){
+          state.custom[i].name = t.value.slice(0,24);
+          saveCustom();
+          var lab = $('extraList').querySelector('.xrow[data-ex="'+nid+'"] .xnm');
+          if (lab) lab.textContent = t.value || '직접 항목';
+          break;
+        }
+      }
+    }
+  });
+  $('xAdd').addEventListener('click', addCustom);
+  $('xAmt').addEventListener('keydown', function(e){ if (e.key === 'Enter') addCustom(); });
+  $('xName').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('xAmt').focus(); });
+
+  /* checklist */
+  $('cats').addEventListener('click', function(e){
+    var t = e.target;
+    var b = t.closest('[data-set]');
+    if (b){
+      var id = b.getAttribute('data-iid');
+      state.items[id].s = parseInt(b.getAttribute('data-set'),10);
+      saveItem(id);
+      applyItem(id);
+      renderCatCounts();
+      refreshMoney();
+      return;
+    }
+    var a = t.closest('[data-add]');
+    if (a){
+      var id2 = a.getAttribute('data-addid');
+      state.items[id2].c = String(num(state.items[id2].c) + parseInt(a.getAttribute('data-add'),10));
+      saveItem(id2);
+      var inp = $('cats').querySelector('[data-cost="'+id2+'"]');
+      if (inp) inp.value = fmt(state.items[id2].c);
+      refreshMoney();
+    }
+  });
+  $('cats').addEventListener('input', function(e){
+    var t = e.target;
+    var cid = t.getAttribute('data-cost');
+    if (cid){
+      var d = digits(t.value);
+      state.items[cid].c = d;
+      t.value = fmt(d);
+      saveItem(cid);
+      refreshMoney();
+      return;
+    }
+    var mid = t.getAttribute('data-memo');
+    if (mid){ state.items[mid].m = t.value; saveItem(mid); }
+  });
+
+  /* settlement */
+  $('swCheck').addEventListener('click', function(){
+    state.flags.checkIn = state.flags.checkIn ? 0 : 1;
+    saveFlags();
+    refresh();
+    if (state.flags.checkIn && summary().checkLoss === 0) toast('현장 점검에서 수리비를 먼저 넣어 주세요');
+  });
+  $('btnReset').addEventListener('click', function(){
+    $('resetConfirm').hidden = false;
+    $('resetConfirm').scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  $('btnResetNo').addEventListener('click', function(){ $('resetConfirm').hidden = true; });
+  $('btnResetYes').addEventListener('click', doReset);
+
+  /* bottom + sheet */
+  $('btnSave').addEventListener('click', saveCurrent);
+  $('btnCopy').addEventListener('click', copyResult);
+  $('btnHistory').addEventListener('click', openHistory);
+  $('sheetClose').addEventListener('click', closeSheet);
+  $('sheet').addEventListener('click', function(e){ if (e.target === $('sheet')) closeSheet(); });
+  $('sheetBody').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var row = btn.closest('.hist-row');
+    if (!row) return;
+    var act = btn.getAttribute('data-act');
+    var id = row.getAttribute('data-hid');
+    if (act === 'no'){ clearConfirm(row); return; }
+    if (act === 'ok'){
+      var pending = row.getAttribute('data-pending');
+      if (pending === 'load') loadEntry(id);
+      else if (pending === 'del') deleteEntry(id);
+      return;
+    }
+    if (act === 'load'){ if (draftHasData()) askRow(row,'load'); else loadEntry(id); return; }
+    if (act === 'del'){ askRow(row,'del'); }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      if (!$('sheet').hidden) closeSheet();
+      else if (!$('resetConfirm').hidden) $('resetConfirm').hidden = true;
+    }
+  });
+}
+
+/* ===================== init ===================== */
+function init(){
+  loadState();
+  buildDiagram();
+  buildCats();
+  buildExtras();
+  syncVehInputs();
+  refresh();
+  renderHistBadge();
+  bind();
+  if (!hasVal(state.veh.base)){
+    openQuote();
+  } else {
+    $('secQuote').classList.add('closed');
+    $('quoteHead').setAttribute('aria-expanded','false');
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+
+<script>
+/* PWA — 서비스워커 등록 & 홈 화면 설치 */
+(function(){
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+  var btn = document.getElementById('installBtn');
+  var deferred = null;
+  if (!btn) return;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', function(){
+    if (!deferred) { btn.hidden = true; return; }
+    btn.hidden = true;
+    deferred.prompt();
+    if (deferred.userChoice && deferred.userChoice.then) {
+      deferred.userChoice.then(function(){ deferred = null; });
+    } else { deferred = null; }
+  });
+  window.addEventListener('appinstalled', function(){
+    btn.hidden = true;
+    deferred = null;
+  });
+})();
+</script>
+</body>
+</html>
